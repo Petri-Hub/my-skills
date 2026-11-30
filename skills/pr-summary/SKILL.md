@@ -51,6 +51,7 @@ Add an optional section only when its condition holds:
 | 🖼️ Screenshots | Something a user sees changed, and you can capture it |
 | ⚖️ Trade-offs | You considered an alternative and rejected it |
 | 📚 Docs | Documentation or an ADR was added or changed |
+| 🔄 Review rounds | Fixes were pushed after the PR opened, for CI or review comments |
 | 📝 Notes | Something Petri should know fits no other section |
 
 Leave out a section whose condition fails: no heading, no "N/A", no "None". Padding a small PR to fill the shape is the most likely way this skill fails, and this rule wins over any wish to be thorough.
@@ -67,7 +68,7 @@ You're done when the description passes the checklist.
 
 Write the body to a file and pass it to `gh pr create` or `gh pr edit` with `--body-file`, and add screenshots with `--attach`. Open new PRs ready for review unless asked for a draft, because Petri is the only reviewer and a draft adds a click before he can merge.
 
-When later commits change the scope, the approach or the risk, rewrite the description around the full current diff instead of appending to it, and leave the history of revisions out. Commits that only fix typos or formatting don't need a refresh.
+When later commits change the scope, the approach or the risk, rewrite the description around the full current diff instead of appending to it, and keep the history of revisions out of every section except Review rounds. Commits that only fix typos or formatting don't need a refresh.
 
 You're done when the PR on GitHub shows the new description.
 
@@ -197,7 +198,7 @@ The small set looks like this, and the tiny set is the same without Why. Text in
 - [ ] **<What wasn't checked>:** <why not>
 ```
 
-Optional sections keep the order of the table in step 2: Where to start, Changes, Diagram and Screenshots go between Why and Checks, and Trade-offs, Docs and Notes go after Checks. Each one opens with a sentence saying what to notice, then its view, table or list. Trade-offs are bullets titled with the choice, such as `**Chose X over Y:**`, followed by the reason. Screenshots go in a table with the images in one row and their captions in the row under it:
+Optional sections keep the order of the table in step 2: Where to start, Changes, Diagram and Screenshots go between Why and Checks, and Trade-offs, Docs, Review rounds and Notes go after Checks. Review rounds has one bullet per round that pushed fixes, titled with its short SHA and what triggered it, such as `**a1b2c3d, 3 review comments:**`, followed by a few words on what changed. Each one opens with a sentence saying what to notice, then its view, table or list. Trade-offs are bullets titled with the choice, such as `**Chose X over Y:**`, followed by the reason. Screenshots go in a table with the images in one row and their captions in the row under it:
 
 ```markdown
 | Before | After |

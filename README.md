@@ -46,6 +46,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [forge-skill](skills/forge-skill/SKILL.md) | Creates, updates and reviews skills that agents follow and people can still read and maintain. |
 | [healthcheck](skills/healthcheck/SKILL.md) | Scans the machine, the agent setup, public sites and the homelab, then reports what needs attention and what to do next. |
 | [pr-summary](skills/pr-summary/SKILL.md) | Writes pull request descriptions sized to the change, with diagrams, diffs and a reversibility alert when they help. |
+| [pr-babysit](skills/pr-babysit/SKILL.md) | Takes an approved pull request to merged: fixes CI, waits for review bots and answers every comment. |
 
 ## Memory
 
