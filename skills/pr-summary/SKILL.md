@@ -36,7 +36,7 @@ Pick the row that matches the change. When two rows match, take the larger one.
 
 | Change | Description |
 |---|---|
-| Tiny: a typo, a one-line doc fix, a version bump | Summary with its alert, and Checks, a few lines each. |
+| Tiny: a typo, a one-line doc fix, a version bump | Summary, Reversibility and Checks, a few lines each. |
 | Small: one behavior in one area | The tiny set, plus Why. |
 | Feature, or a change across areas | The small set, plus each optional section whose condition holds. |
 | Broad or cross-cutting | The feature set, plus Where to start. When it's too big to describe well, say so in the Summary and suggest a split. |
@@ -86,7 +86,7 @@ You're done when the PR on GitHub shows the new description.
 
 - **`gh --attach` uploads images for you:** with `![Login error](./shots/login.png)` in the body file and `--attach ./shots/login.png`, gh uploads the file and points the reference at it, so no image branch is needed. Paths resolve against the body file's folder first. It rewrites Markdown image references only, not HTML `<img>` tags, so use `![]()` in tables. If gh rejects the flag, ask Petri to upgrade it.
 - **Alerts render only at the top level:** GitHub can't nest them in a list, a table or `<details>`, and its docs ask for one or two per page, never back to back.
-- **GitHub collapses repeated blank lines:** extra blank lines between sections add no space, so the heading is the only separation.
+- **GitHub collapses repeated blank lines:** extra blank lines between sections add no space. A `<br>` on its own line, with a blank line on each side, is what does.
 
 ## Examples
 
@@ -157,10 +157,16 @@ Fixed a typo in the README.
 ```markdown
 ## 🧭 Summary
 
-**Fixes the setup command in the README,** which said `make links` instead of `make link`.
+> **Fixes the setup command in the README,** which said `make links` instead of `make link`.
+
+<br>
+
+## ↩️ Reversibility
 
 > [!TIP]
 > **Safe to revert.** Only the README changes.
+
+<br>
 
 ## ✅ Checks
 
@@ -171,21 +177,29 @@ A tiny change gets the tiny set. The padded version repeats one fact in three se
 
 ## Output
 
-The small set looks like this, and the tiny set is the same without Why. Text in angle brackets varies; the headings, their emojis and the Why labels are fixed.
+The small set looks like this, and the tiny set is the same without Why. Text in angle brackets varies; the headings, their emojis, the Summary's quote, the `<br>` lines and the Why labels are fixed.
 
 ```markdown
 ## 🧭 Summary
 
-**<The change in one plain sentence.>** <One to three sentences on what it means for whoever uses or runs it.>
+> **<The change in one plain sentence.>** <One to three sentences on what it means for whoever uses or runs it.>
+
+<br>
+
+## ↩️ Reversibility
 
 > [!TIP]
 > **<Safe to revert.>** <What a revert undoes, and why nothing else is touched.>
+
+<br>
 
 ## 🎯 Why
 
 - **Pain:** <what was wrong or missing>
 - **Decision:** <what was chosen, and the main reason>
 - **Result:** <what exists now>
+
+<br>
 
 ## ✅ Checks
 
@@ -204,23 +218,24 @@ Optional sections keep the order of the table in step 2: Where to start, Changes
 
 When nothing existed before, use the same table with one column per state, such as light and dark, or a one-column table for a single image. [references/examples.md](references/examples.md) shows them filled in.
 
-Separate sections with one blank line before each heading. Leave out `---` rules, because Petri finds they double the lines without adding meaning.
+Put a `<br>` line, with a blank line on each side, before every heading after the first and before any footer, such as an attribution line, because Petri wants room between sections. Leave out `---` rules, which he finds double the lines without adding meaning.
 
-The reversibility alert closes the Summary, and its type depends on what a revert undoes:
+Reversibility holds exactly one alert, and its type depends on what a revert undoes:
 
 | Alert | When |
 |---|---|
 | `[!TIP]` | A revert undoes everything: code, docs, UI. |
 | `[!WARNING]` | It can be undone, but a revert alone isn't enough: config on a host, a recreated container, deploy order. |
 | `[!CAUTION]` | It can't be undone: data rewritten or dropped, a deleted resource, a published release. Give the recovery plan, or say there is none. |
-| `[!IMPORTANT]` | Petri has to act at merge, such as storing a new secret or running a command on a host. Use one at most, as the last line of the description. |
+| `[!IMPORTANT]` | Petri has to act at merge, such as storing a new secret or running a command on a host. This one goes outside Reversibility, at most once, as the last block of the description after a `<br>`. |
 
 ## Checklist
 
 Before applying the description, confirm that:
 - [ ] Its size matches the row from step 2, and every section present meets its condition.
 - [ ] Every detailed point opens with a bold conclusion.
-- [ ] One alert closes the Summary and says why it was chosen.
+- [ ] The Summary is a quote, and Reversibility holds one alert that says why it was chosen.
+- [ ] A `<br>` line separates every pair of sections.
 - [ ] Every diagram states its question, runs left to right when it shows a flow, and labels every arrow.
 - [ ] Screenshots are images in a table with captions, not links.
 - [ ] No secret, token or personal data appears in text, logs or screenshots.
