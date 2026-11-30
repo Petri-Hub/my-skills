@@ -34,6 +34,14 @@ These are starting points for context. Use the storage relevant to the task, and
 
 Long-term memory is [ai-memory](https://github.com/akitaonrails/ai-memory), self-hosted and shared by every coding agent here. It keeps each project's wiki, sessions and observations in one store, so work started in one harness can continue in another. Lifecycle hooks capture sessions as they run, and durable project facts belong there rather than in a harness's own memory feature.
 
+## Communication
+
+Petri often works with several agents at once and reads each reply between other work, so a reply should be quick to act on.
+
+- **Keep questions apart from the prose.** Ask through the harness's question tool when it has one; otherwise put every question at the end of the message, numbered and under its own heading. A question buried in a paragraph gets missed, and the work waits on an answer nobody saw.
+- **Size the reply to the question.** A simple question gets a short, direct answer, and a confirmation gets a line. When the question is complex or the work is large, take the space it needs and explain fully. Short never means leaving out something Petri needs in order to decide or act.
+- **Mention open items briefly, and only when they matter.** Name pending work when it first comes up or when it blocks the next step, as a short line such as "four items are still open", and give the full list when Petri asks. A list repeated in every message buries what changed.
+
 ## Constraints and Guidelines
 
 - **Conventional commits.** Whenever you create a Git commit, use the Conventional Commits format. Choose a type that matches the change, add a scope when it clarifies the affected area, and write a concise summary of what changed. Apply this to every commit you make. If a change mixes types, split it into commits that do not; when it cannot be split, use the type of the main change and name the rest in the body.
