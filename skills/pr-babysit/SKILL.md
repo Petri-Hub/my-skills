@@ -80,6 +80,7 @@ You're done when the PR is merged, or Petri has the one decision that blocks it.
 
 - **CodeRabbit puts nitpicks in the review body:** they sit inside `<details>` blocks of the review, not in inline threads, so reading only the threads misses them. Its "Advisory architecture findings" live there too.
 - **CodeRabbit announces itself as a check run:** a `CodeRabbit` check appears within seconds of a push, its review lands 5 to 10 minutes later, and it reviews again after every push.
+- **Empty check suites aren't reviewers:** apps installed on Petri's account, such as Vercel, Claude, Sentry and Pepper's bot, add a `queued` check suite with no runs to every commit, and it stays queued. Count check runs, not check suites.
 - **"no checks reported" means the repository has no CI:** `gh pr checks` says so and exits non-zero. That isn't a failure.
 - **The harness's own rules about waiting win:** when the harness has a PR watcher or forbids polling, use its way of waiting instead of the loops in [references/github.md](references/github.md).
 
