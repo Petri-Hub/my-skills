@@ -45,6 +45,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [langfuse](skills/langfuse/SKILL.md) | Uses Langfuse documentation and the CLI to investigate Hermes traces and other AI engineering work. |
 | [forge-skill](skills/forge-skill/SKILL.md) | Creates, updates and reviews skills that agents follow and people can still read and maintain. |
 | [healthcheck](skills/healthcheck/SKILL.md) | Scans the machine, the agent setup, public sites and the homelab, then reports what needs attention and what to do next. |
+| [pr-summary](skills/pr-summary/SKILL.md) | Writes pull request descriptions sized to the change, with diagrams, diffs and a reversibility alert when they help. |
 
 ## Memory
 
@@ -85,6 +86,7 @@ As models get better, I get more from pairing with an LLM: watching its work, in
 - [Fábio Akita's code simplification skill](https://github.com/akitaonrails/my-skills/tree/master/simplify), adapted from [Addy Osmani's original](https://github.com/addyosmani/agent-skills/tree/main/skills/code-simplification)
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
+- [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
 - [Brag launch video skill](https://github.com/latent-spaces/brag/tree/main/skills/brag)
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
