@@ -1,6 +1,6 @@
 ---
 name: excalidraw
-description: Create and refine Excalidraw diagrams for workflows, architectures, systems, and concepts. Use whenever the user wants a diagram or asks to visualize how something works, including local .excalidraw files, Obsidian .excalidraw.md drawings, or images for Markdown. Use the configured Excalidraw MCP tools for all canvas and file operations. This skill provides visual design guidance.
+description: Creates and refines editable Excalidraw diagrams for workflows, architectures, systems, and concepts. Use when the user asks for Excalidraw, an editable canvas or sketch, a local .excalidraw file or an Obsidian .excalidraw.md drawing. For finished HTML, SVG or PNG diagrams use diagram-design. Use the configured Excalidraw MCP tools for all canvas and file operations. This skill provides visual design guidance.
 ---
 
 # Excalidraw Diagram Design
