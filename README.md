@@ -39,7 +39,8 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [simplify](skills/simplify/SKILL.md) | Makes working code easier to read without changing its behavior. |
 | [humanizer](skills/humanizer/SKILL.md) | Revises prose that sounds generated while preserving its facts and intended voice. |
 | [brag](skills/brag/SKILL.md) | Turns a website or app into a short launch video with music, motion and share copy. |
-| [excalidraw](skills/excalidraw/SKILL.md) | Guides diagram design and uses the local Excalidraw MCP server to create and render diagrams. |
+| [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
+| [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
 | [wave](skills/wave/SKILL.md) | Opens files, folders and websites, and manages blocks, tabs and workspaces inside Wave Terminal. |
 | [langfuse](skills/langfuse/SKILL.md) | Uses Langfuse documentation and the CLI to investigate Hermes traces and other AI engineering work. |
@@ -92,3 +93,4 @@ As models get better, I get more from pairing with an LLM: watching its work, in
 - [Brag launch video skill](https://github.com/latent-spaces/brag/tree/main/skills/brag)
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
+- [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting
