@@ -1,6 +1,6 @@
 ---
 name: diagram-design
-description: Creates finished diagrams as self-contained HTML with inline SVG, exportable to SVG, PNG or PDF, in 54 types such as architecture, flowchart, sequence, state machine, ER and database schema, swimlane, timeline, Gantt and charts. Use when the user asks to draw, diagram or visualize something as a finished image or page, to redraw a draw.io, Mermaid, Excalidraw or PlantUML file, or to set up the diagram style. For editable Excalidraw canvases and Obsidian drawings use excalidraw; Mermaid in pull request descriptions belongs to pr-summary.
+description: Creates finished diagrams as self-contained HTML with inline SVG, exportable to SVG, PNG or PDF, in 54 types such as architecture, flowchart, sequence, state machine, ER and database schema, swimlane, timeline, Gantt and charts. Use when the user asks to draw, diagram or visualize something as a finished image or page, to redraw a draw.io, Mermaid, Excalidraw or PlantUML file, or to set up the diagram style. For a quick visual explanation in the conversation use show-me. For editable Excalidraw canvases and Obsidian drawings use excalidraw; Mermaid in pull request descriptions belongs to pr-summary.
 license: MIT
 metadata:
   version: "2.6"
