@@ -29,7 +29,7 @@
   .page p { margin: 8px 0; color: var(--sm-muted); }
   code, .mono { font-family: var(--sm-mono); font-size: 12.5px; }
 
-  /* Flow diagram: three to six boxes in one direction. It wraps to a column on phones. */
+  /* Flow diagram: boxes and labeled arrows in a row. It wraps to a column on phones; use SVG for layouts a row can't hold. */
   .flow { display: flex; align-items: center; }
   .node { flex: 0 1 auto; min-width: 120px; padding: 10px 14px; text-align: center; background: var(--sm-card); border: 1px solid var(--sm-border); border-radius: var(--sm-radius); }
   .node b { display: block; font-weight: 600; }

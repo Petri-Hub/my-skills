@@ -36,7 +36,7 @@ In planned mode the page is a proposal, so stop after it and wait for Petri's go
 
 ## Build the page
 
-Pick two or three views from [references/views.md](references/views.md), the ones that answer what Petri asked, and give each a numbered section whose heading is the question it answers, such as "1. How it works" or "3. What changes in the repository". Start from [assets/page.html](assets/page.html), which already follows the T3 theme rules, and replace its placeholder content.
+Pick the views from [references/views.md](references/views.md), the ones that answer what Petri asked, and give each a numbered section whose heading is the question it answers, such as "1. How it works" or "3. What changes in the repository". Start from [assets/page.html](assets/page.html), which already follows the T3 theme rules, and replace its placeholder content.
 
 Use an interactive demo, with JavaScript and buttons, when motion is the point: an algorithm step by step, a state machine, a cache filling and evicting. A structure that holds still reads better as a static diagram.
 
@@ -52,13 +52,12 @@ These steps go in order, because the preview gives the height the render needs:
 ## Constraints and guidelines
 
 - **Draw only what you read or what was decided:** a polished wrong diagram persuades more than a wrong paragraph. Mark anything inferred on the page as assumed, with a dashed box or a label.
-- **Keep each diagram readable in a few seconds:** three to six boxes, one direction, no boxes nested inside boxes. When the picture needs more, split it into two diagrams with a question each, because a dense diagram has to be read like a paragraph, which is what this skill replaces.
 - **Give each view one question, and name things as the code or docs name them:** label every arrow with what crosses it. Generic boxes like "Frontend → Backend" are true of every app and explain nothing.
 - **In planned mode, set new apart from existing:** a highlighted border on what the change adds, muted boxes for what's already there. Without it, Petri can't see the size of the change at a glance.
 - **Follow the host theme in T3:** use the theme variables, leave `html`, `body` and the outer element without a background, card or padding, and never use `vh` or `height: 100%` on them. Fixed colors break in the light theme, and the height rules make the render reject or loop.
 - **Keep the chat reply to a line or two, with only what the page doesn't say:** an open choice, an assumption to confirm, the next step. The page is the answer, and restating it in text brings back the wall of prose this skill replaces.
 - **Write the page in the conversation's language:** Petri switches between Portuguese and English, and reads best in the language he asked in. Code names stay as they are.
-- **Draw diagrams by hand, as HTML boxes in a row:** the template's flow wraps to a column on phones, and auto-layout tools tend to cross arrows. Use SVG only when the flow branches, and load a library from cdnjs, with a pinned version, only when it clearly beats hand drawing, such as D3 for real data.
+- **Draw diagrams by hand in HTML, CSS or SVG:** you control the layout, and auto-layout tools tend to cross arrows. Load a library from cdnjs, with a pinned version, when it clearly beats hand drawing, such as D3 for real data.
 
 ## Gotchas
 
@@ -66,7 +65,7 @@ These steps go in order, because the preview gives the height the render needs:
 - **`html_preview` with `path` rejects a file that doesn't start with `<!doctype html>` or `<html>`:** it reports "not a readable HTML document".
 - **`html_preview` can fail with an AppArmor error on Ubuntu:** render anyway with an estimated height, since the desktop frame fits its content and only phones scroll past the height. The fix needs sudo, so mention it to Petri instead of running it.
 - **The rendered frame runs scripts and plays sound:** inline JavaScript, buttons, scripts from cdnjs and Web Audio started by a click all worked in a test on 2026-12-04.
-- **The frame is 728px wide on desktop and about 360px on phones:** an SVG scaled by its `viewBox` shrinks its text on a phone, so when you need one, keep its text at 13px or more and its width under 720.
+- **The frame is 728px wide on desktop and about 360px on phones:** an SVG scaled by its `viewBox` shrinks its text on a phone, so keep its text at 13px or more.
 - **A terminal doesn't render Mermaid:** at rung 3, draw boxes with box-drawing characters, since Mermaid source is harder to read than the prose it replaces.
 
 ## Examples

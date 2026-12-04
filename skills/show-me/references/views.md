@@ -1,10 +1,10 @@
 # Views
 
-Each view answers one kind of question. Pick the two or three that answer what Petri asked, and skip the rest, since a page with every view buries the one he needed. The names and topics in the samples are incidental; draw yours from the code, the plan or the docs.
+Each view answers one kind of question. Pick the ones that answer what Petri asked, and skip the rest, since a page with every view buries the one he needed. The names and topics in the samples are incidental; draw yours from the code, the plan or the docs.
 
 | Question | View | HTML | Text fallback |
 |---|---|---|---|
-| How does it work, or how does data flow? | Flow diagram | Three to six boxes in a row with labeled arrows, the template's `.flow` | Box-drawing diagram |
+| How does it work, or how does data flow? | Flow diagram | Boxes and labeled arrows, in HTML like the template's `.flow` or in SVG | Box-drawing diagram |
 | In what order do things happen? | Sequence or call tree | Lanes with numbered arrows, or an indented call tree | Indented call tree |
 | What is this thing? | Fact card | A two-column table of short questions and answers | A two-column Markdown table |
 | What changes in the repository? | Change list | Rows tagged NEW, EDIT or DEL, each with a path and a few words | A `diff` of the file tree |
@@ -16,7 +16,7 @@ Each view answers one kind of question. Pick the two or three that answer what P
 
 ## Flow diagram
 
-The workhorse view, and the one most likely to get crowded. Use three to six boxes in one direction, name each as the code or docs name it, put a short role under the name, and write on each arrow what crosses it. When the flow branches or needs more boxes, split it into two diagrams first; reach for SVG only when one diagram really has to branch. In planned mode, give what's new the `new` class from the page template and keep what exists muted. When a question has a numbered answer, such as "1 reads, 2 fetches", number the arrows.
+The workhorse view. Name each box as the code or docs name it, put a short role under the name, and write on each arrow what crosses it. In planned mode, give what's new the `new` class from the page template and keep what exists muted. When a question has a numbered answer, such as "1 reads, 2 fetches", number the arrows.
 
 Text fallback:
 
