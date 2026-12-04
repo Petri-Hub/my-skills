@@ -39,6 +39,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [simplify](skills/simplify/SKILL.md) | Makes working code easier to read without changing its behavior. |
 | [humanizer](skills/humanizer/SKILL.md) | Revises prose that sounds generated while preserving its facts and intended voice. |
 | [brag](skills/brag/SKILL.md) | Turns a website or app into a short launch video with music, motion and share copy. |
+| [show-me](skills/show-me/SKILL.md) | Explains code, a planned change or a concept visually, rendered inline in T3 or drawn in text in a terminal. |
 | [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
 | [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
