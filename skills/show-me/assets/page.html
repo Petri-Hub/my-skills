@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  show-me page template. Replace every placeholder; the names, paths and topic are incidental.
+  Keep html, body and .page without a background, border or side padding: T3 draws the thread behind it.
+  Colors come from T3's theme variables, with fallbacks for hosts that don't define them.
+-->
+<style>
+  :root {
+    --sm-fg: var(--foreground, #e8e8e8);
+    --sm-muted: var(--muted-foreground, #9a9a9a);
+    --sm-card: var(--card, #161616);
+    --sm-border: var(--border, #2e2e2e);
+    --sm-primary: var(--primary, #4f7cff);
+    --sm-success: var(--success, #3fb27f);
+    --sm-warning: var(--warning, #d89b2b);
+    --sm-danger: var(--destructive, #e5484d);
+    --sm-code: var(--code-background, #111111);
+    --sm-radius: var(--radius, 8px);
+    --sm-sans: var(--font-sans, system-ui, sans-serif);
+    --sm-mono: var(--font-mono, ui-monospace, monospace);
+  }
+  .page { color: var(--sm-fg); font-family: var(--sm-sans); font-size: 14px; line-height: 1.5; }
+  .page h2 { font-size: 15px; margin: 28px 0 12px; }
+  .page h2:first-child { margin-top: 0; }
+  .page p { margin: 8px 0; color: var(--sm-muted); }
+  code, .mono { font-family: var(--sm-mono); font-size: 12.5px; }
+
+  /* Flow diagram: three to six boxes in one direction. It wraps to a column on phones. */
+  .flow { display: flex; align-items: center; }
+  .node { flex: 0 1 auto; min-width: 120px; padding: 10px 14px; text-align: center; background: var(--sm-card); border: 1px solid var(--sm-border); border-radius: var(--sm-radius); }
+  .node b { display: block; font-weight: 600; }
+  .node span { font: 12.5px var(--sm-mono); color: var(--sm-muted); }
+  .node.new { border: 2px solid var(--sm-primary); }
+  .node.assumed { border-style: dashed; }
+  .edge { flex: 1 1 60px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 8px; font: 11px var(--sm-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--sm-muted); text-align: center; }
+  .edge i { position: relative; width: 100%; height: 1.5px; background: var(--sm-muted); }
+  .edge i::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--sm-muted); border-top: 4.75px solid transparent; border-bottom: 4.75px solid transparent; }
+  @media (max-width: 520px) {
+    .flow { flex-direction: column; align-items: stretch; }
+    .edge { flex-direction: row-reverse; justify-content: center; padding: 6px 0; }
+    .edge i { width: 1.5px; height: 28px; }
+    .edge i::after { right: auto; top: auto; bottom: -1px; left: -4px; border-top: 8px solid var(--sm-muted); border-left: 4.75px solid transparent; border-right: 4.75px solid transparent; border-bottom: 0; }
+  }
+
+  /* Fact card */
+  table.facts { width: 100%; border-collapse: collapse; }
+  .facts td { padding: 10px 8px; border-top: 1px solid var(--sm-border); vertical-align: top; }
+  .facts td:first-child { color: var(--sm-muted); width: 30%; }
+
+  /* Change list */
+  .changes { background: var(--sm-code); border-radius: var(--sm-radius); padding: 16px; font-family: var(--sm-mono); font-size: 12.5px; }
+  .changes div { display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 2px 0; }
+  .changes .tag { font-weight: 700; }
+  .changes .tag.new { color: var(--sm-success); }
+  .changes .tag.edit { color: var(--sm-warning); }
+  .changes .tag.del { color: var(--sm-danger); }
+  .changes .why { color: var(--sm-muted); }
+
+  /* Outcome mock: a box with its own background gets 16px padding and the theme radius. */
+  .mock { background: var(--sm-card); border-radius: var(--sm-radius); padding: 16px; border: 1px solid var(--sm-border); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h2>1. How a request is limited</h2>
+  <div class="flow">
+    <div class="node"><b>Client</b><span>any API key</span></div>
+    <div class="edge">request<i></i></div>
+    <div class="node new"><b>rateLimit()</b><span>new · token bucket</span></div>
+    <div class="edge">if tokens left<i></i></div>
+    <div class="node"><b>routes/api.ts</b><span>existing handlers</span></div>
+  </div>
+  <p>Without tokens left, the limiter answers 429 and the handler never runs.</p>
+
+  <h2>2. What a token bucket is</h2>
+  <table class="facts">
+    <tr><td>A dependency?</td><td>No. About 40 lines in <code>src/rate-limit/</code>, on top of the Redis client already installed.</td></tr>
+    <tr><td>What it does</td><td>Each key gets a bucket that refills at a fixed rate; each request takes one token.</td></tr>
+    <tr><td>What it is not</td><td>A queue. Requests over the limit are refused, not delayed.</td></tr>
+  </table>
+
+  <h2>3. What changes in the repository</h2>
+  <div class="changes">
+    <div><span class="tag new">NEW</span><span>src/rate-limit/ <span class="why">· bucket and Redis store</span></span></div>
+    <div><span class="tag edit">EDIT</span><span>src/routes/api.ts <span class="why">· applies the limiter per key</span></span></div>
+    <div><span class="tag del">DEL</span><span>src/middleware/throttle.ts <span class="why">· replaced</span></span></div>
+  </div>
+
+  <!-- Outcome mock, when the question is "what will I see":
+  <h2>4. What a client sees over the limit</h2>
+  <div class="mock mono">HTTP/1.1 429 Too Many Requests<br>Retry-After: 12</div>
+  -->
+
+</div>
+</body>
+</html>
