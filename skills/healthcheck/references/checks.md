@@ -20,7 +20,8 @@ Compares each CLI against one source of truth: `my_skills` in the config.
 
 Version sources: npm registry for Claude and Codex, the GitHub release list for OpenCode, and
 `kiro-cli update --check` for Kiro. The expected MCP set comes from `expected_mcp`, or from the
-union of what the agents already have when that key is absent.
+union of what the agents already have when that key is absent. `mcp_exceptions` removes servers
+from that set for one agent, so a gap left on purpose does not warn.
 
 Skills parity compares the folders in `my-skills/skills/` that contain a `SKILL.md` with the
 directories under each agent's skills path. Extra marketplace skills are ignored unless

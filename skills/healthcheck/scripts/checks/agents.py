@@ -160,6 +160,7 @@ def run(cfg, opts) -> list[Finding]:
     )
     enabled = cfg.get("agents", "enabled", default=list(AGENTS))
     expected_override = cfg.get("agents", "expected_mcp", default=None)
+    mcp_exceptions = cfg.get("agents", "mcp_exceptions", default={})
     skills = _repo_skills(repo)
 
     findings: list[Finding] = []
@@ -253,7 +254,9 @@ def run(cfg, opts) -> list[Finding]:
                 instructions_ok = False
 
         enabled_servers = [name for name, on in (servers or {}).items() if on]
-        missing_mcp = [name for name in expected if name not in enabled_servers]
+        exempt = mcp_exceptions.get(key, [])
+        wanted = [name for name in expected if name not in exempt]
+        missing_mcp = [name for name in wanted if name not in enabled_servers]
 
         parts = [version or "version unknown"]
         parts.append(
@@ -262,9 +265,9 @@ def run(cfg, opts) -> list[Finding]:
             else "no repo skills"
         )
         if servers is None:
-            parts.append(f"MCP 0/{len(expected)}")
+            parts.append(f"MCP 0/{len(wanted)}")
         else:
-            parts.append(f"MCP {len(enabled_servers)}/{len(expected)}")
+            parts.append(f"MCP {len(enabled_servers)}/{len(wanted)}")
         if opts.verbose and extra:
             parts.append(f"+{len(extra)} extra")
 
@@ -303,7 +306,7 @@ def run(cfg, opts) -> list[Finding]:
                 action = Action(
                     "investigate",
                     f"{display} has no MCP config at {cfgmod.as_path(spec['mcp'][0])}. "
-                    f"Add {', '.join(expected)}, or accept the gap and note it as intentional.",
+                    f"Add {', '.join(wanted)}, or accept the gap and note it as intentional.",
                 )
         elif missing_mcp:
             status = WARN

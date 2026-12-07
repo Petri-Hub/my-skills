@@ -64,7 +64,7 @@ When `investigate` or `manual` actions remain, offer to open a fix session: pick
 - **The lab hostnames are IPv6-only from this network**: `lab-wakapi.petri.zip` resolves AAAA, and plain `curl` fails while Gatus reports Wakapi healthy. Every request uses `curl -4`; keep it that way.
 - **Wakapi's compat heartbeat date is shifted**: `?date=<today>` returns yesterday's heartbeats here, so the check reads today and tomorrow and keeps the newest.
 - **`/mcp` returning 401 is healthy**: ai-memory protects that endpoint with a token. Only a 5xx or a timeout means the server is down.
-- **Kiro ships without an MCP config**: `MCP 0/3` for Kiro is a real gap, not a crash. Decide with Petri whether to add `~/.kiro/settings/mcp.json` or record it as intentional.
+- **A missing MCP server can be intentional**: Kiro runs without ai-memory by choice. When Petri decides to leave a gap, record it under `mcp_exceptions` in the local config instead of adding the server.
 - **OpenCode's `releases/latest` lies**: it still points at the v1 line while v2 ships. The check takes the highest non-prerelease tag instead.
 - **A container stopped months ago is parked, not broken**: game servers stopped by hand show `Exited`. The deep check warns only for an unhealthy container, a recent non-zero exit, or one stuck restarting.
 - **No config, no lab**: without `~/.config/healthcheck/config.toml` the report says so and skips `lab`, `web` and `services`, still checking agents and this PC. Do not read that as a clean bill of health.
