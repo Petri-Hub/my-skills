@@ -17,6 +17,8 @@ enabled = ["claude", "codex", "opencode", "kiro", "antigravity"]
 # The MCP servers every agent should expose. Omit to derive the union of what
 # the agents already have.
 expected_mcp = ["ai-memory", "excalidraw", "roblox-assets"]
+# Gaps left on purpose, per agent: these servers are not expected there.
+mcp_exceptions = { kiro = ["ai-memory"] }
 
 [lab]
 # Public Gatus status page. The script reads /api/v1/endpoints/statuses.
