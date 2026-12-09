@@ -27,6 +27,7 @@ Run `make link` once per machine, and again after adding a skill or setting up a
 | Antigravity CLI | `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills/` |
 | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
 | Codex | `~/.codex/AGENTS.md` | `~/.codex/skills/` |
+| GitHub Copilot CLI | `AGENTS.md` in the working repository | `$COPILOT_HOME/skills/` (default `~/.copilot/skills/`) |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` |
 
 ## Skills

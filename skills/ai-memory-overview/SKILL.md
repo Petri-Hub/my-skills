@@ -1,6 +1,6 @@
 ---
 name: ai-memory-overview
-description: Use when a task involves the memory system itself: choosing the workspace and project for ai-memory calls, deciding which memory skill applies, understanding what hooks capture automatically, or explaining how memory survives across agents. Trigger on requests about memory, continuity, or remembering something for later.
+description: "Use when a task involves the memory system itself: choosing the workspace and project for ai-memory calls, deciding which memory skill applies, understanding what hooks capture automatically, or explaining how memory survives across agents. Trigger on requests about memory, continuity, or remembering something for later."
 ---
 
 # ai-memory overview
