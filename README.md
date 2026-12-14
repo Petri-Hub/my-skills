@@ -51,6 +51,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [pr-summary](skills/pr-summary/SKILL.md) | Writes pull request descriptions sized to the change, with diagrams, diffs and a reversibility alert when they help. |
 | [pr-babysit](skills/pr-babysit/SKILL.md) | Takes an approved pull request to merged: fixes CI, waits for review bots and answers every comment. |
 | [contextualize](skills/contextualize/SKILL.md) | Reads just enough of a project's docs, history and memory before starting, scaled to the size of the task. |
+| [orchestrate](skills/orchestrate/SKILL.md) | Splits a task and sends each part to the cheapest model tier that can do it, through T3 Code's delegation, then checks the results. |
 
 ## Memory
 
