@@ -2,7 +2,7 @@
 
 <br>
 
-<h3 align="center">The context and skills I carry between coding agents.<br>Who I am, where the work lives, and how I want it done</h3>
+<h3 align="center">The context, skills and MCP servers I carry between coding agents.<br>Who I am, where the work lives, how I want it done and what the agents can reach</h3>
 
 <p align="center">
   <a href="https://github.com/Petri-Hub/my-skills/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Petri-Hub/my-skills" /></a>
@@ -14,9 +14,20 @@
 
 ## About
 
-> **TL;DR:** Models, subscriptions and coding agents change. This repository keeps the context and skills I carry between them: who I am, how I work and the workflows I use day to day. Symlinks let different agents share the same files.
+> **TL;DR:** Models, subscriptions and coding agents change. This repository keeps what I carry between them: who I am, how I work, the workflows I use day to day and the tools my agents can reach. Everything is written once and linked into each agent's own folders.
 
-<img width="1500" height="505" alt="The my-skills repository shares AGENTS.md and skills with Claude Code, Codex, OpenCode and other AI agents through symlinks." src="https://github.com/user-attachments/assets/30fca26a-0498-44a8-ab67-0aedab6a5ae4" />
+<img width="1580" alt="my-skills is linked with make sync into six coding agents running in T3 Code: Claude Code, Codex, Antigravity, Kiro CLI, OpenCode and GitHub Copilot." src="assets/how-it-fits.png" />
+
+## What's inside
+
+| Path | What it holds |
+|---|---|
+| [`instructions/AGENTS.md`](instructions/AGENTS.md) | The global context every agent reads: who I am, how I communicate and the rules I want followed. |
+| [`skills/`](skills/) | The skills I use, one folder each with a `SKILL.md` entry point. |
+| [`mcps/`](mcps/) | Every MCP server, defined once in `mcp.json` for the 1MCP gateway. |
+| [`scripts/`](scripts/) | `sync.sh` links everything into place, `sandbox.sh` isolates local servers and `gateway.sh` loads the credentials and starts the gateway. |
+| [`AGENTS.md`](AGENTS.md) | The rules for working in this repository, such as how MCP servers are ordered, named and pinned. |
+| [`.env.example`](.env.example) | The names of the credentials the gateway needs, with no values. |
 
 ## Setup
 
@@ -28,11 +39,40 @@ Run `make sync` once per machine, and again after adding a skill or setting up a
 | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
 | Codex | `~/.codex/AGENTS.md` | `~/.codex/skills/` |
 | GitHub Copilot CLI | `AGENTS.md` in the working repository | `$COPILOT_HOME/skills/` (default `~/.copilot/skills/`) |
+| Kiro CLI | `~/.kiro/steering/AGENTS.md` | `~/.kiro/skills/` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` |
+
+The same command links the MCP configuration where the gateway reads it. [MCP servers](#mcp-servers) covers starting the gateway.
 
 ## MCP servers
 
-`mcps/mcp.json` defines every MCP server once, for the 1MCP gateway. Agents call it through the `1mcp` command, guided by the `1mcp` skill and the instructions. `make sync` links the file to `~/.config/1mcp/mcp.json`, and links `scripts/sandbox.sh` onto the PATH as `sandbox` so local servers can run isolated through it. It also links `scripts/gateway.sh` as `1mcp-gateway`, which loads the credentials and starts the gateway. Credentials live in `~/.config/1mcp/env`, an owner-only file outside the repository that you copy from `.env.example`. To keep the gateway running, start it as a user service of your own that runs `1mcp-gateway`.
+<img width="1580" alt="Six coding agents in T3 Code call the 1MCP gateway through the 1mcp command, and the gateway reaches Google Workspace, Notion, Canva, Context7, Excalidraw, Vercel, PostHog and Roblox." src="assets/mcp-gateway.png" />
+
+Every agent used to want its own MCP format and its own credentials, so the same server was configured up to six times and the copies drifted apart. Now there is one of each:
+
+1. **One definition.** [`mcps/mcp.json`](mcps/mcp.json) lists every server once: remote ones that their vendors host, and local ones that the gateway starts.
+2. **One gateway.** [1MCP](https://docs.1mcp.app) runs on my machine as a user service that starts it with `1mcp-gateway`. It reads that file, handles the sign-ins and starts the local servers, giving each one only its own credentials.
+3. **One command.** Agents carry no MCP configuration. They call `1mcp`, guided by the [`1mcp`](skills/1mcp/SKILL.md) skill and the instructions, so a server added here is available everywhere at once. ai-memory is the exception and stays connected directly, because it needs each session's own identity.
+4. **Contained.** Local servers I don't maintain are pinned to an exact version, and every local server runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox with an empty home folder, so a bad release can't read my keys or the other servers' credentials.
+5. **Credentials in one place.** They live in `~/.config/1mcp/env`, an owner-only file outside the repository. [`.env.example`](.env.example) lists the names.
+
+| Family | Servers | How they sign in |
+|---|---|---|
+| Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
+| Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
+| Build and ship | vercel, posthog, roblox-assets | OAuth or an API key |
+| Media | pollinations, for images, text, audio and video | An API key |
+| Personal | fam, my university portal | A login, from my own server |
+
+To get started on a machine, copy `.env.example` to `~/.config/1mcp/env` and fill it in, then:
+
+```sh
+make sync                           # link everything into place
+1mcp-gateway                        # start the gateway (run it as a user service to keep it up at boot)
+1mcp inspect                        # list the servers and their status
+```
+
+To add or change a server, edit `mcps/mcp.json` by hand and follow the MCP rules in [`AGENTS.md`](AGENTS.md). To look for newer versions of the servers and the gateway, run [`/upgrade-mcps`](skills/upgrade-mcps/SKILL.md).
 
 ## Skills
 
@@ -74,20 +114,23 @@ The memory system is [ai-memory](https://github.com/akitaonrails/ai-memory), sel
 
 ## Why it exists
 
-I moved between Claude Code, Codex, OpenCode and Antigravity CLI, and I expect to keep trying other tools and models. If GLM or DeepSeek becomes a better fit, I want to switch without rebuilding the instructions and workflows I rely on each day. The model, subscription and harness are choices I can change; this repository is what I take with me.
+I move between Claude Code, Codex, OpenCode, Kiro CLI, GitHub Copilot and Antigravity CLI, and I expect to keep trying other tools and models. If GLM or DeepSeek becomes a better fit, I want to switch without rebuilding the instructions and workflows I rely on each day. The model, subscription and harness are choices I can change; this repository is what I take with me, including the MCP servers and credentials those tools use.
 
 The same context reaches Pepper, my Hermes agent. When she delegates coding work to Codex, Codex uses these standards too. A project's own instructions can still add what is specific to that project.
 
 ## Philosophy
 
 **One source, linked where I work.**  
-The files live here. `make sync` creates individual symlinks for `instructions/AGENTS.md`, the skills and the MCP server definitions in my local agent directories (Antigravity CLI, Claude Code, Codex and OpenCode). Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
+The files live here. `make sync` creates individual symlinks for `instructions/AGENTS.md` and the skills in my local agent directories, and for the MCP server definitions where the gateway reads them. Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
 
 **Keep my own copies.**  
 I keep the skills I use in this repository and bring in upstream changes when I choose to. I can review their instructions before they reach an agent, so an upstream prompt change never enters my setup automatically.
 
 **Work with the model.**  
 As models get better, I get more from pairing with an LLM: watching its work, interrupting when it goes off course and adjusting together. A large specification driven development (SDD) pipeline can help on some tasks, but I do not need one for every task.
+
+**Trust little of what runs here.**  
+MCP servers run code with my permissions. I pin the ones I don't maintain, read what changed before I upgrade one, and run them in a sandbox, so a bad release can't reach the rest of the machine.
 
 ## References
 
@@ -101,3 +144,7 @@ As models get better, I get more from pairing with an LLM: watching its work, in
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
 - [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting
+- [1MCP documentation](https://docs.1mcp.app) and [repository](https://github.com/1mcp-app/agent)
+- [Model Context Protocol](https://modelcontextprotocol.io)
+- [Bubblewrap](https://github.com/containers/bubblewrap), the sandbox behind `scripts/sandbox.sh`
+- The diagrams use icons from [Simple Icons](https://simpleicons.org), [LobeHub Icons](https://lobehub.com/icons) and [SVGL](https://svgl.app), and the logo from the 1MCP documentation
