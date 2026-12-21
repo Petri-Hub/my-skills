@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 opencode_config=${XDG_CONFIG_HOME:-"$HOME/.config"}/opencode
 antigravity_config="$HOME/.gemini/config"
 kiro_config="$HOME/.kiro"
