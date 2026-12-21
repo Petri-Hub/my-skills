@@ -1,179 +1,253 @@
 {
-  "serverDefaults": {
-    "inheritParentEnv": true,
-    "envFilter": ["PATH", "HOME", "LANG", "UV_*", "XDG_*"],
-    "restartOnExit": true
+  "listen": "127.0.0.1:3050",
+  "require_mcp_auth": true,
+  "tool_response_limit": 0,
+  "allow_server_add": false,
+  "allow_server_remove": false,
+  "telemetry": {
+    "enabled": false
   },
-  "mcpServers": {
-    "vercel": {
-      "type": "http",
+  "docker_isolation": {
+    "enabled": false
+  },
+  "mcpServers": [
+    {
+      "name": "vercel",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.vercel.com"
     },
-    "posthog": {
-      "type": "http",
+    {
+      "name": "posthog",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.posthog.com/mcp"
     },
-    "notion": {
-      "type": "http",
+    {
+      "name": "notion",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.notion.com/mcp"
     },
-    "canva": {
-      "type": "http",
+    {
+      "name": "canva",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.canva.com/mcp"
     },
-    "excalidraw": {
+    {
+      "name": "excalidraw",
+      "enabled": true,
+      "protocol": "stdio",
       "command": "sandbox",
       "args": ["node", "npx", "-y", "mcp-excalidraw-server@2.2.0"]
     },
-    "computer-use-linux": {
+    {
+      "name": "computer-use-linux",
+      "enabled": true,
+      "protocol": "stdio",
       "command": "npx",
       "args": ["-y", "@avifen/computer-use-linux@0.7.72", "mcp"],
-      "envFilter": ["WAYLAND_DISPLAY", "DISPLAY", "DBUS_SESSION_BUS_ADDRESS"]
+      "env": {
+        "WAYLAND_DISPLAY": "${env:WAYLAND_DISPLAY}",
+        "DISPLAY": "${env:DISPLAY}",
+        "DBUS_SESSION_BUS_ADDRESS": "${env:DBUS_SESSION_BUS_ADDRESS}"
+      }
     },
-    "roblox-assets": {
+    {
+      "name": "roblox-assets",
+      "enabled": true,
+      "protocol": "stdio",
       "command": "sandbox",
       "args": ["uv", "uvx", "roblox-assets-mcp@latest"],
       "env": {
-        "ROBLOX_API_KEY": "${ROBLOX_API_KEY}",
-        "ROBLOX_OWNER_ID": "${ROBLOX_OWNER_ID}",
-        "ROBLOX_OWNER_TYPE": "${ROBLOX_OWNER_TYPE}"
+        "ROBLOX_API_KEY": "${env:ROBLOX_API_KEY}",
+        "ROBLOX_OWNER_ID": "${env:ROBLOX_OWNER_ID}",
+        "ROBLOX_OWNER_TYPE": "${env:ROBLOX_OWNER_TYPE}"
       }
     },
-    "fam": {
+    {
+      "name": "fam",
+      "enabled": true,
+      "protocol": "stdio",
       "command": "sandbox",
       "args": ["--rw", "~/.local/state/fam-mcp", "--rw", "~/.cache/fam-mcp", "uv", "uvx", "fam-mcp@latest"],
       "env": {
-        "FAM_USERNAME": "${FAM_USERNAME}",
-        "FAM_PASSWORD": "${FAM_PASSWORD}"
+        "FAM_USERNAME": "${env:FAM_USERNAME}",
+        "FAM_PASSWORD": "${env:FAM_PASSWORD}"
       }
     },
-    "context7": {
-      "type": "http",
+    {
+      "name": "context7",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.context7.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+        "Authorization": "Bearer ${env:CONTEXT7_API_KEY}"
       }
     },
-    "pollinations": {
-      "type": "http",
+    {
+      "name": "pollinations",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://mcp.pollinations.ai",
       "headers": {
-        "Authorization": "Bearer ${POLLINATIONS_API_KEY}"
+        "Authorization": "Bearer ${env:POLLINATIONS_API_KEY}"
       }
     },
-    "gmail": {
-      "type": "http",
+    {
+      "name": "gmail",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://gmailmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/gmail.readonly",
           "https://www.googleapis.com/auth/gmail.compose",
           "https://www.googleapis.com/auth/gmail.modify"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-calendar": {
-      "type": "http",
+    {
+      "name": "google-calendar",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://calendarmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
           "https://www.googleapis.com/auth/calendar.events.freebusy",
           "https://www.googleapis.com/auth/calendar.events.readonly",
           "https://www.googleapis.com/auth/calendar.events"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-drive": {
-      "type": "http",
+    {
+      "name": "google-drive",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://drivemcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/drive.readonly",
           "https://www.googleapis.com/auth/drive.file"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-docs": {
-      "type": "http",
+    {
+      "name": "google-docs",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://docsmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/drive.readonly",
           "https://www.googleapis.com/auth/drive.file",
           "https://www.googleapis.com/auth/documents.readonly",
           "https://www.googleapis.com/auth/documents"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-sheets": {
-      "type": "http",
+    {
+      "name": "google-sheets",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://sheetsmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/drive.readonly",
           "https://www.googleapis.com/auth/drive.file",
           "https://www.googleapis.com/auth/spreadsheets.readonly",
           "https://www.googleapis.com/auth/spreadsheets"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-slides": {
-      "type": "http",
+    {
+      "name": "google-slides",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://slidesmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/drive.readonly",
           "https://www.googleapis.com/auth/drive.file",
           "https://www.googleapis.com/auth/presentations.readonly",
           "https://www.googleapis.com/auth/presentations"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-tasks": {
-      "type": "http",
+    {
+      "name": "google-tasks",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://tasksmcp.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/tasks.readonly",
           "https://www.googleapis.com/auth/tasks"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     },
-    "google-people": {
-      "type": "http",
+    {
+      "name": "google-people",
+      "enabled": true,
+      "protocol": "http",
       "url": "https://people.googleapis.com/mcp/v1",
       "oauth": {
-        "allowRootIssuerSlash": true,
-        "clientId": "${GOOGLE_CLIENT_ID}",
-        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "client_id": "${env:GOOGLE_CLIENT_ID}",
+        "client_secret": "${env:GOOGLE_CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/directory.readonly",
           "https://www.googleapis.com/auth/userinfo.profile",
           "https://www.googleapis.com/auth/contacts.readonly"
-        ]
+        ],
+        "extra_params": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
       }
     }
-  }
+  ]
 }
