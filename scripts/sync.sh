@@ -8,8 +8,7 @@ kiro_config="$HOME/.kiro"
 copilot_config=${COPILOT_HOME:-"$HOME/.copilot"}
 gateway_config=${XDG_CONFIG_HOME:-"$HOME/.config"}/1mcp
 local_bin="$HOME/.local/bin"
-systemd_user=${XDG_CONFIG_HOME:-"$HOME/.config"}/systemd/user
-mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/steering" "$kiro_config/skills" "$copilot_config/skills" "$gateway_config" "$local_bin" "$systemd_user"
+mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/steering" "$kiro_config/skills" "$copilot_config/skills" "$gateway_config" "$local_bin"
 
 # Remove the links this repository created, so a skill that moved or was deleted
 # heals on the next run instead of leaving a dead link behind.
@@ -62,12 +61,6 @@ link_path "$repo/mcps/mcp.json" "$gateway_config/mcp.json"
 unlink_repo_link "$local_bin/sandbox"
 link_path "$repo/scripts/sandbox.sh" "$local_bin/sandbox"
 
-# Link the gateway wrapper and its service, so systemd can start the gateway
+# Put the gateway wrapper on the PATH
 unlink_repo_link "$local_bin/1mcp-gateway"
 link_path "$repo/scripts/gateway.sh" "$local_bin/1mcp-gateway"
-unlink_repo_link "$systemd_user/1mcp.service"
-link_path "$repo/mcps/1mcp.service" "$systemd_user/1mcp.service"
-
-if command -v systemctl >/dev/null; then
-  systemctl --user daemon-reload || true
-fi
