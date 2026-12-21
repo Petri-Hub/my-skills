@@ -32,7 +32,7 @@ Run `make sync` once per machine, and again after adding a skill or setting up a
 
 ## MCP servers
 
-`mcps/mcp.json` defines every MCP server once, for the 1MCP gateway. Agents call it through the `1mcp` command, guided by the `1mcp` skill and the instructions. `make sync` links the file to `~/.config/1mcp/mcp.json`, and links `scripts/sandbox.sh` onto the PATH as `sandbox` so local servers can run isolated through it. Credentials live in a git-ignored `.env` copied from `.env.example`, and the gateway starts with `bash -c 'set -a; . ./.env; set +a; exec 1mcp serve'` from the repository root.
+`mcps/mcp.json` defines every MCP server once, for the 1MCP gateway. Agents call it through the `1mcp` command, guided by the `1mcp` skill and the instructions. `make sync` links the file to `~/.config/1mcp/mcp.json`, and links `scripts/sandbox.sh` onto the PATH as `sandbox` so local servers can run isolated through it. It also links `scripts/gateway.sh` as `1mcp-gateway`, which loads the credentials and starts the gateway. Credentials live in `~/.config/1mcp/env`, an owner-only file outside the repository that you copy from `.env.example`. To keep the gateway running, start it as a user service of your own that runs `1mcp-gateway`.
 
 ## Skills
 

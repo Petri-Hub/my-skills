@@ -60,3 +60,7 @@ link_path "$repo/mcps/mcp.json" "$gateway_config/mcp.json"
 # Put the sandbox wrapper on the PATH the gateway starts servers with
 unlink_repo_link "$local_bin/sandbox"
 link_path "$repo/scripts/sandbox.sh" "$local_bin/sandbox"
+
+# Put the gateway wrapper on the PATH
+unlink_repo_link "$local_bin/1mcp-gateway"
+link_path "$repo/scripts/gateway.sh" "$local_bin/1mcp-gateway"

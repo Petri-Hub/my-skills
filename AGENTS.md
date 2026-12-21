@@ -15,7 +15,7 @@ Petri is currently using these harnesses, some of them more than the others:
 
 ## 🔌 MCPs
 
-MCPs are configured in this repository too, and 1MCP serves as an aggregator for all of them. The harnesses talk to the aggregator instead of holding their own copies of each server, and the credentials live only in the git-ignored environment file used to start it. When managing MCPs, follow these rules:
+MCPs are configured in this repository too, and 1MCP serves as an aggregator for all of them. The harnesses talk to the aggregator instead of holding their own copies of each server, and the credentials live only in the environment file the gateway wrapper reads, which sits outside this repository. When managing MCPs, follow these rules:
 
 - **Order them by how much credential handling they need**: OAuth 2.0 servers come first, since they keep no secret in this repository. Servers without credentials come next, with remote HTTP servers before the ones that run locally. Servers that read a variable from the environment file come last, so everything that needs setup sits together at the bottom.
 - **Write every name in kebab case**: use only lowercase letters and hyphens, with no capitals and no underscores. A name such as Roblox_Assets becomes roblox-assets. The same name is used in the configuration, in the documentation and when talking about the server.
