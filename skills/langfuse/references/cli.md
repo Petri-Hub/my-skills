@@ -21,7 +21,7 @@ langfuse api <resource> <action>
 
 For the Hermes project, use the installed `langfuse` command directly. On each machine:
 
-1. Install `@langfuse/cli` globally and run `make link` in `my-skills` to install the skill for each coding agent.
+1. Install `@langfuse/cli` globally and run `make sync` in `my-skills` to install the skill for each coding agent.
 2. Store the Hermes Viewer key pair in 1Password.
 3. Create `~/.config/fish/conf.d/langfuse.fish` locally with mode `0600` and these lines, replacing the placeholders from 1Password:
 

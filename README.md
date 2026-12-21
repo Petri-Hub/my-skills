@@ -20,7 +20,7 @@
 
 ## Setup
 
-Run `make link` once per machine, and again after adding a skill or setting up a new agent. It links this repository's files into each agent's own directories:
+Run `make sync` once per machine, and again after adding a skill or setting up a new agent. It links this repository's files into each agent's own directories:
 
 | Agent | Instructions | Skills |
 |---|---|---|
@@ -29,6 +29,10 @@ Run `make link` once per machine, and again after adding a skill or setting up a
 | Codex | `~/.codex/AGENTS.md` | `~/.codex/skills/` |
 | GitHub Copilot CLI | `AGENTS.md` in the working repository | `$COPILOT_HOME/skills/` (default `~/.copilot/skills/`) |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` |
+
+## MCP servers
+
+`mcps/mcp.json` defines every MCP server once, for the 1MCP gateway. Agents call it through the `1mcp` command, guided by the `1mcp` skill and the instructions. `make sync` links the file to `~/.config/1mcp/mcp.json`. Credentials live in a git-ignored `.env` copied from `.env.example`, and the gateway starts with `bash -c 'set -a; . ./.env; set +a; exec 1mcp serve'` from the repository root.
 
 ## Skills
 
@@ -39,10 +43,10 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [style](skills/style/SKILL.md) | Applies Kent Beck's simple design principles while writing, reviewing or refactoring code. |
 | [simplify](skills/simplify/SKILL.md) | Makes working code easier to read without changing its behavior. |
 | [humanizer](skills/humanizer/SKILL.md) | Revises prose that sounds generated while preserving its facts and intended voice. |
-| [brag](skills/brag/SKILL.md) | Turns a website or app into a short launch video with music, motion and share copy. |
 | [show-me](skills/show-me/SKILL.md) | Explains code, a planned change or a concept visually, rendered inline in T3 or drawn in text in a terminal. |
 | [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
 | [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
+| [1mcp](skills/1mcp/SKILL.md) | Uses every MCP server and connector through the 1MCP gateway's command line, after listing what is available. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
 | [wave](skills/wave/SKILL.md) | Opens files, folders and websites, and manages blocks, tabs and workspaces inside Wave Terminal. |
 | [langfuse](skills/langfuse/SKILL.md) | Uses Langfuse documentation and the CLI to investigate Hermes traces and other AI engineering work. |
@@ -76,7 +80,7 @@ The same context reaches Pepper, my Hermes agent. When she delegates coding work
 ## Philosophy
 
 **One source, linked where I work.**  
-The files live here. `make link` creates individual symlinks for `AGENTS.md` and the skills in my local agent directories (Antigravity CLI, Claude Code, Codex and OpenCode). Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
+The files live here. `make sync` creates individual symlinks for `instructions/AGENTS.md`, the skills and the MCP server definitions in my local agent directories (Antigravity CLI, Claude Code, Codex and OpenCode). Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
 
 **Keep my own copies.**  
 I keep the skills I use in this repository and bring in upstream changes when I choose to. I can review their instructions before they reach an agent, so an upstream prompt change never enters my setup automatically.
@@ -93,7 +97,6 @@ As models get better, I get more from pairing with an LLM: watching its work, in
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
-- [Brag launch video skill](https://github.com/latent-spaces/brag/tree/main/skills/brag)
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
 - [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting
