@@ -25,7 +25,7 @@
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | The global context every agent reads: who I am, how I communicate and the rules I want followed. |
 | [`skills/`](skills/) | The skills I use, one folder each with a `SKILL.md` entry point. |
 | [`mcps/`](mcps/) | Every MCP server, defined once in `mcp.json` for the MCPProxy gateway. |
-| [`scripts/`](scripts/) | `sync.sh` links everything into place, `sandbox.sh` isolates local servers and `gateway.sh` loads the credentials and starts the gateway. |
+| [`scripts/`](scripts/) | `sync.sh` links everything into place, `sandbox.sh` isolates local servers, `gateway.sh` loads the credentials and starts the gateway, and `accessibility.sh` makes Chromium and Electron apps show their controls to computer use. |
 | [`AGENTS.md`](AGENTS.md) | The rules for working in this repository, such as how MCP servers are ordered, named and pinned. |
 | [`.env.example`](.env.example) | The names of the credentials the gateway needs, with no values. |
 
@@ -90,6 +90,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
 | [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
 | [mcpproxy](skills/mcpproxy/SKILL.md) | Uses every MCP server and connector through the MCPProxy gateway's command line, after listing what is available. |
+| [computer-use-linux](skills/computer-use-linux/SKILL.md) | Sees and controls desktop apps in few steps, by shortcut or by the name of a control before guessing where to click. |
 | [upgrade-mcps](skills/upgrade-mcps/SKILL.md) | Checks the MCP servers and the MCPProxy gateway for newer versions, audits the release you pick and upgrades it on your go. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
 | [wave](skills/wave/SKILL.md) | Opens files, folders and websites, and manages blocks, tabs and workspaces inside Wave Terminal. |
@@ -144,6 +145,7 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
+- [computer-use-linux](https://github.com/agent-sh/computer-use-linux), whose bundled skill the one here is adapted from
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
 - [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting

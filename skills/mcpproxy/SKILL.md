@@ -28,13 +28,14 @@ You reach every outside service through one local gateway, MCPProxy, and its `mc
    mcpproxy call tool-read -t <server>:<tool> -j '<json>' -o json 2>/dev/null | jq -r '.content[].text'
    ```
 
-   Use `tool-read` for reading, `tool-write` for creating or changing, and `tool-destructive` for deleting or anything that can't be undone. You're done when the result is back and you checked it for an error before using it.
+   Use `tool-read` for reading, `tool-write` for creating or changing, and `tool-destructive` for deleting, for anything that can't be undone, and for every tool whose `annotations` say `destructiveHint: true`. You're done when the result is back and you checked it for an error before using it.
 
 ## Constraints and guidelines
 
 - **List first, then act:** servers change as Petri adds or renames them, so a tool you remember may be gone.
-- **Declare what the call really does:** the gateway refuses a read or write call to a tool marked as destructive, but many servers don't mark their tools, so for those the command you pick is the only record of the risk. Never move up to `tool-destructive` just to get past a refusal.
-- **Ask before anything that sends, shares, deletes or overwrites:** a sent email or a trashed file can't be taken back. Reading and searching need no confirmation.
+- **Declare what the call really does:** the gateway refuses a read or write call to a tool marked as destructive, but many servers don't mark their tools, so for those the command you pick is the only record of the risk.
+- **Judge the action, not the label:** a server marks a whole tool, so computer-use-linux marks every click and key press as destructive, even a harmless one. When the action is part of what Petri asked for, call it with `tool-destructive` and carry on. Stop and ask when it would delete, overwrite or send something he didn't ask for.
+- **Ask before anything that sends, shares, deletes or overwrites, unless he asked for exactly that:** a sent email or a trashed file can't be taken back, but a request such as "send hi to this friend" is already his go. Reading and searching need no confirmation.
 - **Keep large outputs out of the conversation:** answers arrive whole, and a list or document can fill the context. Write the output to a scratch file and read the part you need.
 - **Report a gateway that isn't reachable instead of fixing it:** starting it needs the credentials file, and editing the configuration belongs to Petri.
 - **Send Petri to the browser when a server needs a sign-in:** when the status says `Sign-in required`, ask him to run `mcpproxy auth login --server=<server>`, since only he can approve it.
