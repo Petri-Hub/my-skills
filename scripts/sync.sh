@@ -59,3 +59,6 @@ link_path "$repo/scripts/sandbox.sh" "$local_bin/sandbox"
 # Put the gateway wrapper on the PATH
 unlink_repo_link "$local_bin/mcpproxy-gateway"
 link_path "$repo/scripts/gateway.sh" "$local_bin/mcpproxy-gateway"
+
+# Start Chromium and Electron apps with their controls visible to computer use
+"$repo/scripts/accessibility.sh"
