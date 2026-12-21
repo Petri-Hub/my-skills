@@ -22,6 +22,18 @@ MCPs are configured in this repository too, and 1MCP serves as an aggregator for
 - **Drop "MCP" from the end of a name**: the name should say what the server is for, not what kind of software it is. So fam-mcp becomes fam and roblox-assets-mcp becomes roblox-assets.
 - **Pin the exact version of every local server that Petri doesn't maintain**: a local server runs code on this computer, so an update nobody chose can bring in a malicious release. Pin it to an exact version and raise that version on purpose, after reading what changed. Remote HTTP servers can't be pinned, since the vendor runs them, and servers Petri maintains himself, such as fam and roblox-assets, stay unpinned so they update on their own.
 
+## 🧱 Sandbox
+
+Local MCP servers run code on this computer with Petri's permissions, so a compromised server, or a bad update of one, could read his keys, other agents' settings and the credentials of every other server. To limit that, each one starts through the sandbox script in the scripts folder, which uses Bubblewrap, a small Linux tool that gives a program its own view of the computer. It needs no root, no background service and no container image, and the server still talks to the gateway through the same pipe. Inside, the system is read-only, the home folder is empty, the program sees only its own processes, and only the folders its runtime needs exist.
+
+- **Run every local server through the sandbox, including the ones Petri maintains**: servers that update on their own can ship a bad release, and the sandbox limits the damage for almost no cost. The exception is a server that cannot work inside one, such as roblox-studio, which has to reach Roblox Studio on the desktop.
+- **Pick the profile that matches the runtime**: node for npx, uv for uvx and none for anything else. A profile mounts only that runtime's folders, so a wrong choice either breaks the server or exposes more than it needs.
+- **Give a server a folder of its own when it keeps state**: fam keeps its trusted-device record in its own state folder, and without it the portal asked for a new e-mailed code on every call. Open only that folder, writable, and nothing wider.
+- **Keep the network only for servers that need it**: a server with network access can still send out the credentials it was given, which the sandbox cannot prevent, so cut the network for any server that works without it.
+- **Never mount the home folder, agent configurations, SSH keys, the gateway's configuration, an environment file or the Docker socket**: a mounted secret is a readable secret, and the Docker socket lets a program start containers that can read the whole disk.
+- **Never swap the allow-list for a command that exposes the whole system**: mounting the root folder read-only is shorter, but it leaves the Docker socket and the session sockets in reach.
+- **Test what is hidden, not only that the server starts**: a server can start fine inside a sandbox that still exposes your keys, so after changing the sandbox, check that those paths do not exist inside it.
+
 ## 📚 References
 
 - [Claude Code docs](https://code.claude.com/docs)
@@ -32,3 +44,4 @@ MCPs are configured in this repository too, and 1MCP serves as an aggregator for
 - [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli)
 - [1MCP docs](https://docs.1mcp.app)
 - [1MCP repository](https://github.com/1mcp-app/agent)
+- [Bubblewrap repository](https://github.com/containers/bubblewrap)

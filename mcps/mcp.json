@@ -22,15 +22,15 @@
       "url": "https://mcp.canva.com/mcp"
     },
     "excalidraw": {
-      "command": "npx",
-      "args": ["-y", "mcp-excalidraw-server@2.2.0"]
+      "command": "sandbox",
+      "args": ["node", "npx", "-y", "mcp-excalidraw-server@2.2.0"]
     },
     "roblox-studio": {
       "command": "roblox-studio-mcp"
     },
     "roblox-assets": {
-      "command": "uvx",
-      "args": ["roblox-assets-mcp@latest"],
+      "command": "sandbox",
+      "args": ["uv", "uvx", "roblox-assets-mcp@latest"],
       "env": {
         "ROBLOX_API_KEY": "${ROBLOX_API_KEY}",
         "ROBLOX_OWNER_ID": "${ROBLOX_OWNER_ID}",
@@ -38,8 +38,8 @@
       }
     },
     "fam": {
-      "command": "uvx",
-      "args": ["fam-mcp@latest"],
+      "command": "sandbox",
+      "args": ["--rw", "~/.local/state/fam-mcp", "--rw", "~/.cache/fam-mcp", "uv", "uvx", "fam-mcp@latest"],
       "env": {
         "FAM_USERNAME": "${FAM_USERNAME}",
         "FAM_PASSWORD": "${FAM_PASSWORD}"
