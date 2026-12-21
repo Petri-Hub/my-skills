@@ -47,7 +47,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
 | [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
 | [1mcp](skills/1mcp/SKILL.md) | Uses every MCP server and connector through the 1MCP gateway's command line, after listing what is available. |
-| [upgrade](skills/upgrade/SKILL.md) | Checks the MCP servers and the 1MCP gateway for newer versions, audits the release you pick and upgrades it on your go. |
+| [upgrade-mcps](skills/upgrade-mcps/SKILL.md) | Checks the MCP servers and the 1MCP gateway for newer versions, audits the release you pick and upgrades it on your go. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
 | [wave](skills/wave/SKILL.md) | Opens files, folders and websites, and manages blocks, tabs and workspaces inside Wave Terminal. |
 | [langfuse](skills/langfuse/SKILL.md) | Uses Langfuse documentation and the CLI to investigate Hermes traces and other AI engineering work. |

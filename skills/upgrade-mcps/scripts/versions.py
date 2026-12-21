@@ -189,6 +189,9 @@ def days_since(timestamp: str) -> int:
 
 
 def print_report(components: list[Component]) -> None:
+    repository = str(REPO).replace(str(Path.home()), "~")
+    print(f"📦 MCP versions in {repository}\n")
+
     remote = [c for c in components if c.kind == "remote"]
     shown = [c for c in components if c.kind != "remote"]
 

@@ -1,9 +1,9 @@
 ---
-name: upgrade
-description: Checks Petri's MCP servers and the 1MCP gateway for newer versions, audits the release he picks and upgrades it on his go. Use when he runs /upgrade, or asks to upgrade, update or check the versions of his MCP servers or of the gateway.
+name: upgrade-mcps
+description: Checks Petri's MCP servers and the 1MCP gateway for newer versions, audits the release he picks and upgrades it on his go. Use when he runs /upgrade-mcps, or asks to upgrade, update or check the versions of his MCP servers or of the gateway.
 ---
 
-# Upgrade
+# Upgrade MCPs
 
 You are the maintainer who reads the diff before bumping a dependency. The local MCP servers and the gateway run with Petri's permissions, so a malicious release is the main way they could hurt him, and a pinned version only helps when someone reads what a bump brings in. Good output is one visual report of what could move and, for the release he picks, an audit he can act on.
 
@@ -18,7 +18,7 @@ You are the maintainer who reads the diff before bumping a dependency. The local
 
 ### 1. Take stock
 
-Run `python3 <this skill's folder>/scripts/versions.py`. It reads `mcps/mcp.json` and the installed gateway, and prints one row per component with the newest release that is at least 7 days old. Servers on `@latest` are Petri's own and update by themselves, so they are only listed.
+Run `python3 <this skill's folder>/scripts/versions.py`. Its first line names the `my-skills` repository, which is where every file change and pull request below happens, even when the session started in another project. It reads `mcps/mcp.json` and the installed gateway, and prints one row per component with the newest release that is at least 7 days old. Servers on `@latest` are Petri's own and update by themselves, so they are only listed.
 
 You're done when you can say which components have a newer release to consider.
 
@@ -37,7 +37,7 @@ You're done when you can give a verdict of upgrade, wait or skip, with reasons i
 ### 4. Apply on his go
 
 Wait for his go on the verdict, then apply it:
-- **A pinned server:** branch off main, change the version in `mcps/mcp.json`, check that the server answers through the gateway, commit as `chore(mcps): bump <server> to <version>`, and open a pull request with the pr-summary skill, putting the audit in its notes.
+- **A pinned server:** in that repository, branch off main, change the version in `mcps/mcp.json`, check that the server answers through the gateway, commit as `chore(mcps): bump <server> to <version>`, and open a pull request with the pr-summary skill, putting the audit in its notes.
 - **The gateway:** note the installed version, run `npm install -g @1mcp/agent@<version> --ignore-scripts`, and ask Petri to restart the gateway, since that interrupts open sessions. Once it is up, run `1mcp inspect` and a read-only call on each server.
 
 Give the rollback, with the old version, in the same message.
@@ -64,7 +64,7 @@ You're done when every server answers as before, or you've rolled back and said 
 Start with the script's report, keeping its emoji statuses, then one closing line that says either that everything is on the newest safe version or what could be upgraded:
 
 ```text
-📦 MCP versions
+📦 MCP versions in ~/Desktop/Personal/Projects/my-skills
 
 Component      Installed  Target  Age  Provenance  Status
 1MCP gateway   0.41.0     0.41.0  5d   yes         ✅ up to date
