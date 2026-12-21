@@ -49,6 +49,13 @@
         "Authorization": "Bearer ${CONTEXT7_API_KEY}"
       }
     },
+    "pollinations": {
+      "type": "http",
+      "url": "https://mcp.pollinations.ai",
+      "headers": {
+        "Authorization": "Bearer ${POLLINATIONS_API_KEY}"
+      }
+    },
     "gmail": {
       "type": "http",
       "url": "https://gmailmcp.googleapis.com/mcp/v1",
