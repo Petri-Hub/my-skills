@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Lists the version of every MCP server in mcps/mcp.json and of the 1MCP gateway, next to the
+"""Lists the version of every MCP server in mcps/mcp.json and of the MCPProxy gateway, next to the
 newest release that is at least a week old. It reads registries and runs nothing it downloads.
 
 Usage: versions.py [--json]
 """
 import json
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -18,6 +19,7 @@ REPO = Path(__file__).resolve().parents[3]
 EXACT_VERSION = re.compile(r"^\d+\.\d+(\.\d+)?([.+-][\w.]+)?$")
 STABLE_VERSION = {"npm": re.compile(r"^\d+\.\d+\.\d+$"), "pypi": re.compile(r"^\d+(\.\d+)+$")}
 RUNNERS = {"npx": "npm", "uvx": "pypi"}
+GATEWAY_RELEASES = "https://api.github.com/repos/smart-mcp-proxy/mcpproxy-go/releases"
 
 
 @dataclass
@@ -48,7 +50,7 @@ def main() -> None:
 
 def server_components() -> list[Component]:
     servers = json.loads((REPO / "mcps" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
-    return [component_for(name, server) for name, server in servers.items()]
+    return [component_for(server["name"], server) for server in servers]
 
 
 def component_for(name: str, server: dict) -> Component:
@@ -93,12 +95,16 @@ def kind_of(spec: str) -> str:
 
 
 def gateway_component() -> Component:
-    component = Component("1MCP gateway", "npm", package="@1mcp/agent", kind="pinned")
-    listing = run(["npm", "ls", "-g", "--depth=0", "--json"])
-    try:
-        component.installed = json.loads(listing)["dependencies"]["@1mcp/agent"]["version"]
-    except (ValueError, KeyError):
-        component.status = "❌ not installed globally with npm"
+    component = Component("MCPProxy gateway", "github", package="mcpproxy-go", kind="pinned")
+    if not shutil.which("mcpproxy"):
+        component.status = "❌ not installed"
+        return component
+
+    version = re.search(r"v(\d+\.\d+\.\d+)", run(["mcpproxy", "version"]))
+    if version:
+        component.installed = version.group(1)
+    else:
+        component.status = "❌ could not read its version"
     return component
 
 
@@ -107,7 +113,7 @@ def describe(component: Component) -> None:
         return
 
     try:
-        releases = npm_releases(component.package) if component.ecosystem == "npm" else pypi_releases(component.package)
+        releases = releases_of(component)
         component.newest = newest_version(releases)
         component.target = target_version(component, releases)
         component.age_days = releases.get(component.target)
@@ -147,6 +153,22 @@ def version_key(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", version))
 
 
+def releases_of(component: Component) -> dict[str, int]:
+    if component.ecosystem == "github":
+        return github_releases()
+    if component.ecosystem == "npm":
+        return npm_releases(component.package)
+    return pypi_releases(component.package)
+
+
+def github_releases() -> dict[str, int]:
+    return {
+        release["tag_name"].removeprefix("v"): days_since(release["published_at"])
+        for release in fetch_json(f"{GATEWAY_RELEASES}?per_page=50")
+        if not release["prerelease"] and not release["draft"]
+    }
+
+
 def npm_releases(package: str) -> dict[str, int]:
     times = json.loads(run(["npm", "view", package, "--json", "time"]))
     return {v: days_since(t) for v, t in times.items() if STABLE_VERSION["npm"].match(v)}
@@ -162,6 +184,10 @@ def pypi_releases(package: str) -> dict[str, int]:
 
 
 def provenance(ecosystem: str, package: str, version: str) -> str:
+    if ecosystem == "github":
+        assets = fetch_json(f"{GATEWAY_RELEASES}/tags/v{version}")["assets"]
+        return "yes" if any(asset["name"] == "checksums.txt.cosign.bundle" for asset in assets) else "no"
+
     if ecosystem == "npm":
         attestation = run(["npm", "view", f"{package}@{version}", "dist.attestations.provenance.predicateType"])
         return "yes" if "slsa" in attestation else "no"

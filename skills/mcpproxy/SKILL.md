@@ -1,0 +1,48 @@
+---
+name: mcpproxy
+description: Uses Petri's MCP servers and connectors, such as Notion, Canva, Context7, Gmail, Google Calendar, Drive, Docs, Sheets, Slides, Tasks, Vercel, PostHog, Roblox and the FAM portal, through the mcpproxy command line instead of through MCP tools in the harness. Use when a task needs an outside service, when asked what tools or connectors are available, or when a request names one of those services.
+---
+
+# MCPProxy
+
+You reach every outside service through one local gateway, MCPProxy, and its `mcpproxy` command. The servers are configured once in this repository, so a server added there is available in every harness at the same time. Good use means checking what exists before guessing, reading the manual of the server you pick, and calling only the tools the task needs.
+
+## When not to use
+
+- **Memory, handoffs and "have we discussed X":** ai-memory stays connected directly to each harness, so use the `ai-memory-*` skills.
+- **Tools the harness already gives you,** such as reading files, running shell commands or searching the web.
+
+## Workflow
+
+1. **List what is available.** Run `mcpproxy upstream list` for the servers and their status. Run `mcpproxy tools list --server=<server>` for one server's tools, or `mcpproxy tools list | grep -i <word>` to find a tool when you don't know the server. You're done when you know which server and tool fit the task.
+2. **Read the manual and the arguments.** Run `mcpproxy upstream instructions <server>` for the server's own guidance, then read the tool's full description and schema:
+
+   ```sh
+   mcpproxy tools list --server=<server> -o json 2>/dev/null | jq '.[] | select(.name == "<tool>") | {description, annotations, schema}'
+   ```
+
+   You're done when you know every required argument and whether the tool reads, writes or destroys.
+3. **Call the tool.** Pick the command that says what the call does, and pass the arguments as one JSON object:
+
+   ```sh
+   mcpproxy call tool-read -t <server>:<tool> -j '<json>' -o json 2>/dev/null | jq -r '.content[].text'
+   ```
+
+   Use `tool-read` for reading, `tool-write` for creating or changing, and `tool-destructive` for deleting or anything that can't be undone. You're done when the result is back and you checked it for an error before using it.
+
+## Constraints and guidelines
+
+- **List first, then act:** servers change as Petri adds or renames them, so a tool you remember may be gone.
+- **Declare what the call really does:** the gateway refuses a read or write call to a tool marked as destructive, but many servers don't mark their tools, so for those the command you pick is the only record of the risk. Never move up to `tool-destructive` just to get past a refusal.
+- **Ask before anything that sends, shares, deletes or overwrites:** a sent email or a trashed file can't be taken back. Reading and searching need no confirmation.
+- **Keep large outputs out of the conversation:** answers arrive whole, and a list or document can fill the context. Write the output to a scratch file and read the part you need.
+- **Report a gateway that isn't reachable instead of fixing it:** starting it needs the credentials file, and editing the configuration belongs to Petri.
+- **Send Petri to the browser when a server needs a sign-in:** when the status says `Sign-in required`, ask him to run `mcpproxy auth login --server=<server>`, since only he can approve it.
+- **Leave approvals to Petri:** a server or tool marked `Needs review` was held because its definition is new or changed in a way the scan doesn't trust. Tell him to run `mcpproxy review show <server>`, and never approve it yourself.
+- **Keep credentials out of the conversation:** they live in a file outside the repository and the gateway reads them, so a call never needs them and nothing should print or ask for them.
+
+## Gotchas
+
+- **Errors come back as a normal answer:** a failed call exits with code 1, and the reason is in `.content[].text`, so don't discard the output when a call fails.
+- **Logs go to stderr:** without `2>/dev/null`, the lines about the daemon mix with the JSON and break `jq`.
+- **The text is often JSON inside JSON:** pipe it through `jq` a second time to reach the fields.

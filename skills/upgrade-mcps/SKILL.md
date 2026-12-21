@@ -1,6 +1,6 @@
 ---
 name: upgrade-mcps
-description: Checks Petri's MCP servers and the 1MCP gateway for newer versions, audits the release he picks and upgrades it on his go. Use when he runs /upgrade-mcps, or asks to upgrade, update or check the versions of his MCP servers or of the gateway.
+description: Checks Petri's MCP servers and the MCPProxy gateway for newer versions, audits the release he picks and upgrades it on his go. Use when he runs /upgrade-mcps, or asks to upgrade, update or check the versions of his MCP servers or of the gateway.
 ---
 
 # Upgrade MCPs
@@ -38,7 +38,7 @@ You're done when you can give a verdict of upgrade, wait or skip, with reasons i
 
 Wait for his go on the verdict, then apply it:
 - **A pinned server:** in that repository, branch off main, change the version in `mcps/mcp.json`, check that the server answers through the gateway, commit as `chore(mcps): bump <server> to <version>`, and open a pull request with the pr-summary skill, putting the audit in its notes.
-- **The gateway:** note the installed version, run `npm install -g @1mcp/agent@<version> --ignore-scripts`, and ask Petri to restart the gateway, since that interrupts open sessions. Once it is up, run `1mcp inspect` and a read-only call on each server.
+- **The gateway:** note the installed version, download the release and its `checksums.txt`, check the archive against it, keep the old binary in a temporary folder, and replace `~/.local/bin/mcpproxy`. Then ask Petri to restart the gateway, since that interrupts open sessions. Once it is up, run `mcpproxy upstream list` and a read-only call on each server.
 
 Give the rollback, with the old version, in the same message.
 
@@ -55,8 +55,9 @@ You're done when every server answers as before, or you've rolled back and said 
 
 ## Gotchas
 
-- **The gateway lives outside the repository:** it is a global npm install under `~/.local`, so its version comes from npm, and upgrading it changes the machine instead of a file, which means no pull request.
+- **The gateway lives outside the repository:** it is a binary in `~/.local/bin`, so its version comes from the program itself and its releases from GitHub, and upgrading it changes the machine instead of a file, which means no pull request.
 - **Built frontends drown the diff:** a package like excalidraw ships bundled files with hashed names, so list the changed files, set the bundles aside, and compare the rest.
+- **A new pin can be held for review:** when an upgrade changes a tool's definition, the gateway may hold that tool until Petri approves it, so a missing tool after a bump is not always a broken server.
 - **npx keeps old copies:** after a pin changes, the new version downloads at the next start and the old one stays in npm's cache.
 
 ## Output
@@ -66,9 +67,9 @@ Start with the script's report, keeping its emoji statuses, then one closing lin
 ```text
 📦 MCP versions in ~/Desktop/Personal/Projects/my-skills
 
-Component      Installed  Target  Age  Provenance  Status
-1MCP gateway   0.41.0     0.41.0  5d   yes         ✅ up to date
-excalidraw     2.2.0      2.3.0   12d  yes         ⬆️ update available
+Component         Installed  Target  Age  Provenance  Status
+MCPProxy gateway  0.77.0     0.77.0  14d  yes         ✅ up to date
+excalidraw        2.2.0      2.3.0   12d  yes         ⬆️ update available
 
 ⬆️ 1 update available: excalidraw 2.2.0 to 2.3.0. Which one should I audit?
 ```

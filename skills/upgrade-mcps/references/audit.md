@@ -21,6 +21,15 @@ Work in a fresh temporary folder, never inside the repository, and parse anythin
 
 Download both source archives from `https://pypi.org/pypi/<package>/<version>/json`, taking the `url` of the entry whose `packagetype` is `sdist`, into two empty folders. Unpack them with `tar` without installing, then run `diff -ru`. Check `Requires-Dist` in the metadata, the entry points, and any change to `setup.py` or the build backend, which run code when the package is built.
 
+## The gateway
+
+MCPProxy is a compiled Go program, so its binary can't be read. Audit its source instead:
+
+1. **List what changed.** Read `gh api repos/smart-mcp-proxy/mcpproxy-go/compare/v<old>...v<new>` for the commits and files, and compare them with the release notes. GitHub lists at most 300 files, so for a larger release fetch both tags and use `git diff`.
+2. **Read `go.mod` and `go.sum`** for dependencies added or replaced.
+3. **Search the changed Go code** for `os/exec`, network calls to new hosts, and changes to telemetry, update checks or how sign-ins are stored.
+4. **Check that the release is still signed:** a `checksums.txt.cosign.bundle` file sits next to `checksums.txt`, and its absence is a lost provenance.
+
 ## Reaching a verdict
 
 - **Upgrade** when the diff matches the release notes, nothing in the search turned up, the dependencies and install scripts are unchanged or explained, and the provenance is kept.
