@@ -25,6 +25,11 @@
       "command": "sandbox",
       "args": ["node", "npx", "-y", "mcp-excalidraw-server@2.2.0"]
     },
+    "computer-use-linux": {
+      "command": "npx",
+      "args": ["-y", "@avifen/computer-use-linux@0.7.72", "mcp"],
+      "envFilter": ["WAYLAND_DISPLAY", "DISPLAY", "DBUS_SESSION_BUS_ADDRESS"]
+    },
     "roblox-assets": {
       "command": "sandbox",
       "args": ["uv", "uvx", "roblox-assets-mcp@latest"],
