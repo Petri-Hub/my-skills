@@ -1,4 +1,4 @@
-.PHONY: link
+.PHONY: sync
 
-link:
-	./link.sh
+sync:
+	./sync.sh

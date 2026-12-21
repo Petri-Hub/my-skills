@@ -249,7 +249,7 @@ def run(cfg, opts) -> list[Finding]:
         instructions_ok = False
         if instructions.exists():
             try:
-                instructions_ok = instructions.resolve() == (repo / "AGENTS.md").resolve()
+                instructions_ok = instructions.resolve() == (repo / "instructions" / "AGENTS.md").resolve()
             except OSError:
                 instructions_ok = False
 
@@ -288,15 +288,15 @@ def run(cfg, opts) -> list[Finding]:
                 )
             action = Action(
                 "command",
-                f"relink the skills for {display}: run `make link` in {repo}. "
+                f"resync the skills for {display}: run `make sync` in {repo}. "
                 f"It refuses paths that already exist, so clear those first ({reason}).",
             )
         elif not instructions_ok:
             status = WARN
             action = Action(
                 "investigate",
-                f"{display} instructions are not linked to {repo}/AGENTS.md; "
-                "check the path and rerun `make link`.",
+                f"{display} instructions are not linked to {repo}/instructions/AGENTS.md; "
+                "check the path and rerun `make sync`.",
             )
 
         if servers is None:

@@ -15,7 +15,7 @@ Compares each CLI against one source of truth: `my_skills` in the config.
 
 | Row | Source | Warns when |
 |---|---|---|
-| `<Agent>` | `--version` (or Antigravity's language-server log) | skills missing or dangling, instructions not linked to `my-skills/AGENTS.md`, MCP servers missing, a newer release exists |
+| `<Agent>` | `--version` (or Antigravity's language-server log) | skills missing or dangling, instructions not linked to `my-skills/instructions/AGENTS.md`, MCP servers missing, a newer release exists |
 | `MCP n/m` (part of the same row) | the agent's own config file | the config is absent or a server is missing or disabled |
 
 Version sources: npm registry for Claude and Codex, the GitHub release list for OpenCode, and

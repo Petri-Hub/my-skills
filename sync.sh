@@ -6,7 +6,8 @@ opencode_config=${XDG_CONFIG_HOME:-"$HOME/.config"}/opencode
 antigravity_config="$HOME/.gemini/config"
 kiro_config="$HOME/.kiro"
 copilot_config=${COPILOT_HOME:-"$HOME/.copilot"}
-mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/steering" "$kiro_config/skills" "$copilot_config/skills"
+gateway_config=${XDG_CONFIG_HOME:-"$HOME/.config"}/1mcp
+mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/steering" "$kiro_config/skills" "$copilot_config/skills" "$gateway_config"
 
 # Remove the links this repository created, so a skill that moved or was deleted
 # heals on the next run instead of leaving a dead link behind.
@@ -35,7 +36,7 @@ done
 
 for file in "$HOME/.codex/AGENTS.md" "$HOME/.claude/CLAUDE.md" "$opencode_config/AGENTS.md" "$antigravity_config/AGENTS.md"; do
   unlink_repo_link "$file"
-  link_path "$repo/AGENTS.md" "$file"
+  link_path "$repo/instructions/AGENTS.md" "$file"
 done
 
 for skill_dir in "$repo"/skills/*/; do
@@ -49,4 +50,8 @@ done
 
 # Link AGENTS.md to Kiro steering directory
 unlink_repo_link "$kiro_config/steering/AGENTS.md"
-link_path "$repo/AGENTS.md" "$kiro_config/steering/AGENTS.md"
+link_path "$repo/instructions/AGENTS.md" "$kiro_config/steering/AGENTS.md"
+
+# Link the MCP server definitions to where the 1MCP gateway reads them
+unlink_repo_link "$gateway_config/mcp.json"
+link_path "$repo/mcps/mcp.json" "$gateway_config/mcp.json"

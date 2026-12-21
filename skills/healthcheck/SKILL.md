@@ -68,7 +68,7 @@ When `investigate` or `manual` actions remain, offer to open a fix session: pick
 - **OpenCode's `releases/latest` lies**: it still points at the v1 line while v2 ships. The check takes the highest non-prerelease tag instead.
 - **A container stopped months ago is parked, not broken**: game servers stopped by hand show `Exited`. The deep check warns only for an unhealthy container, a recent non-zero exit, or one stuck restarting.
 - **No config, no lab**: without `~/.config/healthcheck/config.toml` the report says so and skips `lab`, `web` and `services`, still checking agents and this PC. Do not read that as a clean bill of health.
-- **`make link` refuses paths that already exist**: when a row says skills are missing, clear the stale path first, then relink.
+- **`make sync` refuses paths that already exist**: when a row says skills are missing, clear the stale path first, then relink.
 
 ## Examples
 
