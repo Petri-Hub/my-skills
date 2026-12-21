@@ -51,7 +51,8 @@
       "env": {
         "WAYLAND_DISPLAY": "${env:WAYLAND_DISPLAY}",
         "DISPLAY": "${env:DISPLAY}",
-        "DBUS_SESSION_BUS_ADDRESS": "${env:DBUS_SESSION_BUS_ADDRESS}"
+        "DBUS_SESSION_BUS_ADDRESS": "${env:DBUS_SESSION_BUS_ADDRESS}",
+        "COMPUTER_USE_LINUX_PERSIST_REMOTE_DESKTOP": "1"
       }
     },
     {
