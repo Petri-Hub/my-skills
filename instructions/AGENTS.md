@@ -52,7 +52,7 @@ Long-term memory is [ai-memory](https://github.com/akitaonrails/ai-memory), self
 
 ## 🔌 MCPs
 
-Every connector and MCP server available here, such as Notion, Canva, Context7, Gmail and Google Calendar, Drive, Vercel, PostHog, Roblox and the university portal, runs behind [1MCP](https://github.com/1mcp-app/agent), a local aggregator configured once in my-skills. You reach them through the `1mcp` command instead of through MCP tools in the harness, so a server added or changed there is available in every harness at once. Memory is the exception: ai-memory stays connected directly because it needs the session's own identity. Before starting work that could need an outside service, run `1mcp inspect` to list what is available and follow the `1mcp` skill. If the command cannot reach the gateway, tell Petri instead of starting it or editing its configuration.
+Every connector and MCP server available here, such as Notion, Canva, Context7, Gmail and Google Calendar, Drive, Vercel, PostHog, Roblox and the university portal, runs behind [MCPProxy](https://github.com/smart-mcp-proxy/mcpproxy-go), a local aggregator configured once in my-skills. You reach them through the `mcpproxy` command instead of through MCP tools in the harness, so a server added or changed there is available in every harness at once. Memory is the exception: ai-memory stays connected directly because it needs the session's own identity. Before starting work that could need an outside service, run `mcpproxy upstream list` to see what is available and follow the `mcpproxy` skill. If the command cannot reach the gateway, tell Petri instead of starting it or editing its configuration.
 
 ## 🛡️ Constraints and Guidelines
 

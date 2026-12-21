@@ -24,7 +24,7 @@
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | The global context every agent reads: who I am, how I communicate and the rules I want followed. |
 | [`skills/`](skills/) | The skills I use, one folder each with a `SKILL.md` entry point. |
-| [`mcps/`](mcps/) | Every MCP server, defined once in `mcp.json` for the 1MCP gateway. |
+| [`mcps/`](mcps/) | Every MCP server, defined once in `mcp.json` for the MCPProxy gateway. |
 | [`scripts/`](scripts/) | `sync.sh` links everything into place, `sandbox.sh` isolates local servers and `gateway.sh` loads the credentials and starts the gateway. |
 | [`AGENTS.md`](AGENTS.md) | The rules for working in this repository, such as how MCP servers are ordered, named and pinned. |
 | [`.env.example`](.env.example) | The names of the credentials the gateway needs, with no values. |
@@ -42,37 +42,40 @@ Run `make sync` once per machine, and again after adding a skill or setting up a
 | Kiro CLI | `~/.kiro/steering/AGENTS.md` | `~/.kiro/skills/` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` |
 
-The same command links the MCP configuration where the gateway reads it. [MCP servers](#mcp-servers) covers starting the gateway.
+The same command puts the gateway and sandbox scripts on the PATH. [MCP servers](#mcp-servers) covers starting the gateway.
 
 ## MCP servers
 
-<img width="1580" alt="Six coding agents in T3 Code call the 1MCP gateway through the 1mcp command, and the gateway reaches Google Workspace, Notion, Canva, Context7, Excalidraw, Vercel, PostHog and Roblox." src="assets/mcp-gateway.png" />
+<img width="1580" alt="Six coding agents in T3 Code call the MCPProxy gateway through the mcpproxy command, and the gateway reaches Google Workspace, Notion, Canva, Context7, Excalidraw, Vercel, PostHog and Roblox." src="assets/mcp-gateway.png" />
 
 Every agent used to want its own MCP format and its own credentials, so the same server was configured up to six times and the copies drifted apart. Now there is one of each:
 
 1. **One definition.** [`mcps/mcp.json`](mcps/mcp.json) lists every server once: remote ones that their vendors host, and local ones that the gateway starts.
-2. **One gateway.** [1MCP](https://docs.1mcp.app) runs on my machine as a user service that starts it with `1mcp-gateway`. It reads that file, handles the sign-ins and starts the local servers, giving each one only its own credentials.
-3. **One command.** Agents carry no MCP configuration. They call `1mcp`, guided by the [`1mcp`](skills/1mcp/SKILL.md) skill and the instructions, so a server added here is available everywhere at once. ai-memory is the exception and stays connected directly, because it needs each session's own identity.
-4. **Contained.** Local servers I don't maintain are pinned to an exact version, and every local server runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox with an empty home folder, so a bad release can't read my keys or the other servers' credentials.
-5. **Credentials in one place.** They live in `~/.config/1mcp/env`, an owner-only file outside the repository. [`.env.example`](.env.example) lists the names.
+2. **One gateway.** [MCPProxy](https://docs.mcpproxy.app) runs on my machine as a user service that starts it with `mcpproxy-gateway`. It takes a private copy of that file, handles the sign-ins and starts the local servers, giving each one only its own credentials.
+3. **One command.** Agents carry no MCP configuration. They call `mcpproxy`, guided by the [`mcpproxy`](skills/mcpproxy/SKILL.md) skill and the instructions, so a server added here is available everywhere at once. ai-memory is the exception and stays connected directly, because it needs each session's own identity.
+4. **Contained.** Local servers I don't maintain are pinned to an exact version, and every local server runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox with an empty home folder, so a bad release can't read my keys or the other servers' credentials. computer-use-linux is the exception, because it has to reach the desktop. The gateway also scans tool definitions and holds a new or changed one that looks unsafe until I review it.
+5. **Credentials in one place.** They live in `~/.mcpproxy/env`, an owner-only file outside the repository. [`.env.example`](.env.example) lists the names.
 
 | Family | Servers | How they sign in |
 |---|---|---|
 | Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
 | Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
 | Build and ship | vercel, posthog, roblox-assets | OAuth or an API key |
+| Desktop | computer-use-linux, to see and control my screen | Nothing |
 | Media | pollinations, for images, text, audio and video | An API key |
 | Personal | fam, my university portal | A login, from my own server |
 
-To get started on a machine, copy `.env.example` to `~/.config/1mcp/env` and fill it in, then:
+To get started on a machine, put the `mcpproxy` binary from its [releases](https://github.com/smart-mcp-proxy/mcpproxy-go/releases) in `~/.local/bin`, copy `.env.example` to `~/.mcpproxy/env` and fill it in, then:
 
 ```sh
 make sync                           # link everything into place
-1mcp-gateway                        # start the gateway (run it as a user service to keep it up at boot)
-1mcp inspect                        # list the servers and their status
+mcpproxy-gateway                    # start the gateway (run it as a user service to keep it up at boot)
+mcpproxy upstream list              # list the servers, and which ones need a sign-in or a review
+mcpproxy auth login --server=gmail  # sign in to a server that uses OAuth
+mcpproxy review approve fam --all   # approve a server the first time it runs here
 ```
 
-To add or change a server, edit `mcps/mcp.json` by hand and follow the MCP rules in [`AGENTS.md`](AGENTS.md). To look for newer versions of the servers and the gateway, run [`/upgrade-mcps`](skills/upgrade-mcps/SKILL.md).
+To add or change a server, edit `mcps/mcp.json` by hand, restart the gateway and follow the MCP rules in [`AGENTS.md`](AGENTS.md). To look for newer versions of the servers and the gateway, run [`/upgrade-mcps`](skills/upgrade-mcps/SKILL.md).
 
 ## Skills
 
@@ -86,8 +89,8 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [show-me](skills/show-me/SKILL.md) | Explains code, a planned change or a concept visually, rendered inline in T3 or drawn in text in a terminal. |
 | [diagram-design](skills/diagram-design/SKILL.md) | Draws finished diagrams as self-contained HTML and SVG, with PNG and PDF export. |
 | [excalidraw](skills/excalidraw/SKILL.md) | Creates and refines editable Excalidraw canvases and Obsidian drawings through the local Excalidraw MCP server. |
-| [1mcp](skills/1mcp/SKILL.md) | Uses every MCP server and connector through the 1MCP gateway's command line, after listing what is available. |
-| [upgrade-mcps](skills/upgrade-mcps/SKILL.md) | Checks the MCP servers and the 1MCP gateway for newer versions, audits the release you pick and upgrades it on your go. |
+| [mcpproxy](skills/mcpproxy/SKILL.md) | Uses every MCP server and connector through the MCPProxy gateway's command line, after listing what is available. |
+| [upgrade-mcps](skills/upgrade-mcps/SKILL.md) | Checks the MCP servers and the MCPProxy gateway for newer versions, audits the release you pick and upgrades it on your go. |
 | [calendar](skills/calendar/SKILL.md) | Places each commitment on the right calendar and keeps the schedule free of duplicates. |
 | [wave](skills/wave/SKILL.md) | Opens files, folders and websites, and manages blocks, tabs and workspaces inside Wave Terminal. |
 | [langfuse](skills/langfuse/SKILL.md) | Uses Langfuse documentation and the CLI to investigate Hermes traces and other AI engineering work. |
@@ -121,7 +124,7 @@ The same context reaches Pepper, my Hermes agent. When she delegates coding work
 ## Philosophy
 
 **One source, linked where I work.**  
-The files live here. `make sync` creates individual symlinks for `instructions/AGENTS.md` and the skills in my local agent directories, and for the MCP server definitions where the gateway reads them. Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
+The files live here. `make sync` creates individual symlinks for `instructions/AGENTS.md` and the skills in my local agent directories. The gateway copies the MCP server definitions when it starts, because it writes to its own configuration. Edits to an existing skill reach those agents through the links; when I add a skill or set up a new machine, I run the command again.
 
 **Keep my own copies.**  
 I keep the skills I use in this repository and bring in upstream changes when I choose to. I can review their instructions before they reach an agent, so an upstream prompt change never enters my setup automatically.
@@ -144,7 +147,7 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
 - [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting
-- [1MCP documentation](https://docs.1mcp.app) and [repository](https://github.com/1mcp-app/agent)
+- [MCPProxy documentation](https://docs.mcpproxy.app) and [repository](https://github.com/smart-mcp-proxy/mcpproxy-go)
 - [Model Context Protocol](https://modelcontextprotocol.io)
 - [Bubblewrap](https://github.com/containers/bubblewrap), the sandbox behind `scripts/sandbox.sh`
-- The diagrams use icons from [Simple Icons](https://simpleicons.org), [LobeHub Icons](https://lobehub.com/icons) and [SVGL](https://svgl.app), and the logo from the 1MCP documentation
+- The diagrams use icons from [Simple Icons](https://simpleicons.org), [LobeHub Icons](https://lobehub.com/icons) and [SVGL](https://svgl.app), and the logo from the MCPProxy repository
