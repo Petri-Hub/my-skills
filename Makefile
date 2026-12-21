@@ -1,4 +1,4 @@
 .PHONY: sync
 
 sync:
-	./sync.sh
+	./scripts/sync.sh
