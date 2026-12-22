@@ -57,7 +57,7 @@ The final judge is Petri. A judge model can still catch defects, provided it can
 
 Give every result the same views. A render the contender framed itself hides its weak side, so for 3D make the front, side, back and three-quarter views yourself, with one script and one lighting setup for all of them.
 
-Show the results at the same size, each under its emoji, animal, model and effort. Petri judges what's on the page, so naming the models by default saves him a round trip. A rendered page appears above your final reply and a question dialog can cover it, so render the page and end your turn with the questions as text.
+Show the results at the same size, each under its emoji, animal, model and effort. Petri judges what's on the page, so naming the models by default saves him a round trip. Render the page first, then ask for his pick through the question tool.
 
 ## Run a blind pick
 
