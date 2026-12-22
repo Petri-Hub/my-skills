@@ -83,6 +83,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 
 | Skill | What it does |
 |---|---|
+| [grill](skills/grill/SKILL.md) | Interviews me about a plan or idea, with a recommended answer for each question, until we share the same understanding. |
 | [style](skills/style/SKILL.md) | Applies Kent Beck's simple design principles while writing, reviewing or refactoring code. |
 | [simplify](skills/simplify/SKILL.md) | Makes working code easier to read without changing its behavior. |
 | [humanizer](skills/humanizer/SKILL.md) | Revises prose that sounds generated while preserving its facts and intended voice. |
@@ -142,6 +143,7 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Fábio Akita's my-skills repository](https://github.com/akitaonrails/my-skills)
 - [Kent Beck coding style skill](https://github.com/nathankim0/clean-architecture-skills/tree/main/plugins/kent-beck-style/skills/kent-beck-style)
 - [Fábio Akita's code simplification skill](https://github.com/akitaonrails/my-skills/tree/master/simplify), adapted from [Addy Osmani's original](https://github.com/addyosmani/agent-skills/tree/main/skills/code-simplification)
+- [Matt Pocock's `grilling` skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md), vendored as grill from `6634aff` with one line for the question tool
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
