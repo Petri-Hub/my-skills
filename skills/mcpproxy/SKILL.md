@@ -44,6 +44,9 @@ You reach every outside service through one local gateway, MCPProxy, and its `mc
 
 ## Gotchas
 
+- **`roblox-studio` shows `Error` while Studio is closed:** that's its normal state, not a broken server. Ask Petri to open Studio, then run `mcpproxy upstream restart roblox-studio` to connect right away instead of waiting for the next automatic retry.
+- **Studio reads only the folders Vinegar may open:** a place file in `/tmp` or in a project without access fails with "The file failed to open". Check the list with `flatpak info --show-permissions org.vinegarhq.Vinegar`.
+- **Images come back as base64:** printing a screenshot fills the context. Save it with `jq -r '.content[] | select(.type == "image").data' | base64 -d > shot.jpg` and open the file.
 - **Errors come back as a normal answer:** a failed call exits with code 1, and the reason is in `.content[].text`, so don't discard the output when a call fails.
 - **Logs go to stderr:** without `2>/dev/null`, the lines about the daemon mix with the JSON and break `jq`.
 - **The text is often JSON inside JSON:** pipe it through `jq` a second time to reach the fields.

@@ -53,7 +53,7 @@ Every agent used to want its own MCP format and its own credentials, so the same
 1. **One definition.** [`mcps/mcp.json`](mcps/mcp.json) lists every server once: remote ones that their vendors host, and local ones that the gateway starts.
 2. **One gateway.** [MCPProxy](https://docs.mcpproxy.app) runs on my machine as a user service that starts it with `mcpproxy-gateway`. It takes a private copy of that file, handles the sign-ins and starts the local servers, giving each one only its own credentials.
 3. **One command.** Agents carry no MCP configuration. They call `mcpproxy`, guided by the [`mcpproxy`](skills/mcpproxy/SKILL.md) skill and the instructions, so a server added here is available everywhere at once. ai-memory is the exception and stays connected directly, because it needs each session's own identity.
-4. **Contained.** Local servers I don't maintain are pinned to an exact version, and every local server runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox with an empty home folder, so a bad release can't read my keys or the other servers' credentials. computer-use-linux is the exception, because it has to reach the desktop. The gateway also scans tool definitions and holds a new or changed one that looks unsafe until I review it.
+4. **Contained.** Local servers I don't maintain are pinned to an exact version, and every local server runs in a [bubblewrap](https://github.com/containers/bubblewrap) sandbox with an empty home folder, so a bad release can't read my keys or the other servers' credentials. computer-use-linux and roblox-studio are the exceptions, because they have to reach the desktop. The gateway also scans tool definitions and holds a new or changed one that looks unsafe until I review it.
 5. **Credentials in one place.** They live in `~/.mcpproxy/env`, an owner-only file outside the repository. [`.env.example`](.env.example) lists the names.
 
 | Family | Servers | How they sign in |
@@ -61,7 +61,7 @@ Every agent used to want its own MCP format and its own credentials, so the same
 | Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
 | Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
 | Build and ship | vercel, posthog, roblox-assets | OAuth or an API key |
-| Desktop | computer-use-linux, to see and control my screen | Nothing |
+| Desktop | computer-use-linux, to see and control my screen, and roblox-studio, to edit and playtest games | Nothing |
 | Media | pollinations, for images, text, audio and video | An API key |
 | Personal | fam, my university portal | A login, from my own server |
 
@@ -74,6 +74,8 @@ mcpproxy upstream list              # list the servers, and which ones need a si
 mcpproxy auth login --server=gmail  # sign in to a server that uses OAuth
 mcpproxy review approve fam --all   # approve a server the first time it runs here
 ```
+
+roblox-studio works only while Roblox Studio is open, so `mcpproxy upstream list` shows it as `Error` the rest of the time. It needs [Vinegar](https://vinegarhq.org/), and **Enable Studio as MCP server** turned on in Studio under **Assistant** > **…** > **Manage MCP Servers**.
 
 To add or change a server, edit `mcps/mcp.json` by hand, restart the gateway and follow the MCP rules in [`AGENTS.md`](AGENTS.md). To look for newer versions of the servers and the gateway, run [`/upgrade-mcps`](skills/upgrade-mcps/SKILL.md).
 

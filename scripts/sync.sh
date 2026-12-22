@@ -56,6 +56,10 @@ link_path "$repo/instructions/AGENTS.md" "$kiro_config/steering/AGENTS.md"
 unlink_repo_link "$local_bin/sandbox"
 link_path "$repo/scripts/sandbox.sh" "$local_bin/sandbox"
 
+# Put the Roblox Studio launcher on the PATH the gateway starts servers with
+unlink_repo_link "$local_bin/roblox-studio"
+link_path "$repo/scripts/roblox-studio.sh" "$local_bin/roblox-studio"
+
 # Put the gateway wrapper on the PATH
 unlink_repo_link "$local_bin/mcpproxy-gateway"
 link_path "$repo/scripts/gateway.sh" "$local_bin/mcpproxy-gateway"

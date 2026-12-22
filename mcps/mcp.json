@@ -56,6 +56,12 @@
       }
     },
     {
+      "name": "roblox-studio",
+      "enabled": true,
+      "protocol": "stdio",
+      "command": "roblox-studio"
+    },
+    {
       "name": "roblox-assets",
       "enabled": true,
       "protocol": "stdio",
