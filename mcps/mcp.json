@@ -36,6 +36,17 @@
       "url": "https://mcp.canva.com/mcp"
     },
     {
+      "name": "tldraw",
+      "enabled": true,
+      "protocol": "http",
+      "url": "https://mcp.tldraw.com/mcp",
+      "oauth": {
+        "client_id": "https://cdn.jsdelivr.net/gh/Petri-Hub/my-skills@main/mcps/clients/mcpproxy.json",
+        "redirect_uri": "http://127.0.0.1:54108/oauth/callback",
+        "scopes": ["openid", "profile", "email", "offline_access"]
+      }
+    },
+    {
       "name": "excalidraw",
       "enabled": true,
       "protocol": "stdio",

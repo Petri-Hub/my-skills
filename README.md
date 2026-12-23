@@ -59,7 +59,7 @@ Every agent used to want its own MCP format and its own credentials, so the same
 | Family | Servers | How they sign in |
 |---|---|---|
 | Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
-| Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
+| Docs and design | notion, canva, tldraw, context7, excalidraw | OAuth, an API key or nothing |
 | Build and ship | vercel, posthog, roblox-assets | OAuth or an API key |
 | Desktop | computer-use-linux, to see and control my screen, and roblox-studio, to edit and playtest games | Nothing |
 | Media | pollinations, for images, text, audio and video | An API key |
@@ -76,6 +76,8 @@ mcpproxy review approve fam --all   # approve a server the first time it runs he
 ```
 
 roblox-studio works only while Roblox Studio is open, so `mcpproxy upstream list` shows it as `Error` the rest of the time. It needs [Vinegar](https://vinegarhq.org/), and **Enable Studio as MCP server** turned on in Studio under **Assistant** > **…** > **Manage MCP Servers**.
+
+tldraw draws on the board that is open in a browser, so keep it open while an agent works on it. It identifies a program by a public file instead of registering it, so [`mcps/clients/mcpproxy.json`](mcps/clients/mcpproxy.json) describes the gateway, and its address on jsDelivr is the client ID. Moving that file, or renaming this repository, breaks the sign-in.
 
 To add or change a server, edit `mcps/mcp.json` by hand, restart the gateway and follow the MCP rules in [`AGENTS.md`](AGENTS.md). To look for newer versions of the servers and the gateway, run [`/upgrade-mcps`](skills/upgrade-mcps/SKILL.md).
 
@@ -148,6 +150,7 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
 - [computer-use-linux](https://github.com/agent-sh/computer-use-linux), whose bundled skill the one here is adapted from
+- [tldraw MCP server](https://mcp.tldraw.com)
 - [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw)
 - [Excalidraw diagram design guidance](https://github.com/coleam00/excalidraw-diagram-skill)
 - [diagram-design](https://github.com/cathrynlavery/diagram-design), vendored from `8a6398c` (2.6.192) without its issue reporting

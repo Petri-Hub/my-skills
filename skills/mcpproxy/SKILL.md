@@ -46,6 +46,8 @@ You reach every outside service through one local gateway, MCPProxy, and its `mc
 
 - **`roblox-studio` shows `Error` while Studio is closed:** that's its normal state, not a broken server. Ask Petri to open Studio, then run `mcpproxy upstream restart roblox-studio` to connect right away instead of waiting for the next automatic retry.
 - **Studio reads only the folders Vinegar may open:** a place file in `/tmp` or in a project without access fails with "The file failed to open". Check the list with `flatpak info --show-permissions org.vinegarhq.Vinegar`.
+- **`tldraw` edits only a board that is open in Petri's browser:** find it with `search_boards` or make one with `create_board`, give him the link and ask him to open it, then draw with `apply_ops`. Send a whole diagram in one call instead of one shape at a time.
+- **tldraw boards live on tldraw.com:** a private project stays off them unless he asked for it there. The `excalidraw` canvas stays on this computer.
 - **Images come back as base64:** printing a screenshot fills the context. Save it with `jq -r '.content[] | select(.type == "image").data' | base64 -d > shot.jpg` and open the file.
 - **Errors come back as a normal answer:** a failed call exits with code 1, and the reason is in `.content[].text`, so don't discard the output when a call fails.
 - **Logs go to stderr:** without `2>/dev/null`, the lines about the daemon mix with the JSON and break `jq`.
