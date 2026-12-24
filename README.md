@@ -105,6 +105,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [contextualize](skills/contextualize/SKILL.md) | Reads just enough of a project's docs, history and memory before starting, scaled to the size of the task. |
 | [orchestrate](skills/orchestrate/SKILL.md) | Splits a task and sends each part to the cheapest model tier that can do it, through T3 Code's delegation, then checks the results. |
 | [arena](skills/arena/SKILL.md) | Runs the same task through several models, or one model several times, then shows the results side by side with charts of time, tokens and list price. |
+| [ketchup](skills/ketchup/SKILL.md) | Reminds me what a chat was for, what got done and what still needs me, as a visual page, for one chat or for every open T3 thread. |
 
 ## Memory
 
@@ -148,6 +149,7 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Fábio Akita's code simplification skill](https://github.com/akitaonrails/my-skills/tree/master/simplify), adapted from [Addy Osmani's original](https://github.com/addyosmani/agent-skills/tree/main/skills/code-simplification)
 - [Matt Pocock's `grilling` skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md), vendored as grill from `6634aff` with one line for the question tool
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack), [ce-bakeoff](https://github.com/EveryInc/compound-engineering-plugin/tree/main/skills/ce-bakeoff), [best-of-n](https://github.com/huytieu/COG-second-brain/tree/main/skills/best-of-n) and [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator), the sources of arena's blind judging and fairness rules
+- [pstack's `ketchup`](https://github.com/cursor/plugins/blob/main/pstack/skills/ketchup/SKILL.md) and [`bro`](https://github.com/cursor/plugins/blob/main/pstack/skills/bro/SKILL.md), the sources of ketchup's rules on decisions and plain words
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing

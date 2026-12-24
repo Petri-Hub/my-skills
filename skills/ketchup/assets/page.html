@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketchup</title>
+<!--
+  Replace every placeholder; the names, numbers and news are made up. Leave out a part that would be empty.
+  Every visual here is a sample of one kind. Keep the kinds that fit this chat, and delete the others.
+  With "all", repeat <section class="chat"> for each thread and wrap its Done list in <details class="fold">.
+  Keep html, body and .page without a background, border or side padding: T3 draws the thread behind it.
+  Colors come from T3's theme variables, with fallbacks for hosts that don't define them.
+-->
+<style>
+  .page { --line: var(--muted-foreground, #777); --go: var(--primary, #2563eb); --ok: var(--success, #16803c); color: var(--foreground, #191919); font: 15px/1.55 var(--font-sans, system-ui, sans-serif); }
+  .page * { box-sizing: border-box; }
+  .page p { margin: 0; }
+  .page h1 { font-size: 25px; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 8px; text-wrap: balance; }
+  .page h2 { font-size: 17px; line-height: 1.3; margin: 34px 0 14px; }
+  .chat + .chat { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--border, #ddd); }
+  .soft, .small { color: var(--muted-foreground, #666); }
+  .small { font-size: 13px; }
+
+  /* Progress: one block for each step */
+  .bar { display: flex; gap: 4px; margin: 22px 0 6px; }
+  .bar i { flex: 1; height: 10px; border-radius: 3px; background: var(--ok); }
+  .bar .now { background: var(--go); }
+  .bar .next { background: none; border: 1.5px solid var(--line); }
+  .bar .maybe { background: none; border: 1.5px dashed var(--line); }
+  .count { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+
+  /* Steps, as a checklist */
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps > li { position: relative; padding: 0 0 18px 34px; }
+  .steps b { font-weight: 600; }
+  .steps .soft { font-size: 14px; }
+  .box { position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 5px; display: grid; place-items: center; font-size: 13px; font-weight: 800; line-height: 1; }
+  .done > .box { background: var(--ok); border-color: var(--ok); color: var(--background, #fff); }
+  .done > .box::before { content: "✓"; }
+  .failed > .box { border-color: var(--destructive, #d3262e); color: var(--destructive, #d3262e); }
+  .failed > .box::before { content: "✕"; }
+  .now > .box { border-color: var(--go); }
+  .maybe > .box { border-style: dashed; }
+  .maybe > .box::before { content: "?"; }
+  .tag { font-size: 12px; font-weight: 600; margin-left: 6px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--go); color: var(--go); white-space: nowrap; }
+  .running { font-size: 14px; margin-top: 6px !important; }
+  .running::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--go); }
+
+  /* Visual: a screenshot beside its step, or a large one on its own */
+  .pic { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 4px 18px; align-items: start; }
+  .page img { display: block; width: 100%; border: 1px solid var(--border, #ddd); border-radius: var(--radius, 8px); }
+  .page figure { margin: 14px 0 0; }
+  .page figcaption { font-size: 13px; color: var(--muted-foreground, #666); margin-top: 6px; }
+
+  /* Visual: a terminal summary, for work that has no screen */
+  .term { margin: 10px 0 0; padding: 14px 16px; white-space: pre-wrap; background: var(--code-background, #f3f3f3); border: 1px solid var(--border, #ddd); border-radius: var(--radius, 8px); font: 13px/1.6 var(--font-mono, ui-monospace, monospace); }
+  .term .dim { color: var(--muted-foreground, #666); }
+  .term .good { color: var(--ok); }
+
+  /* Visual: a map with arrows. Dashed is what doesn't exist yet, struck out is what's gone. */
+  .map { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; }
+  .node { flex: 1 1 0; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--radius, 8px); font-size: 14px; line-height: 1.35; }
+  .node small { display: block; font-size: 13px; color: var(--muted-foreground, #666); }
+  .node.new { border: 1.5px dashed var(--go); }
+  .node.gone { border-color: var(--border, #ddd); color: var(--muted-foreground, #666); }
+  .node.gone b { text-decoration: line-through; }
+  .fan { flex: 1.5 1 0; min-width: 0; display: grid; gap: 8px; }
+  .to { flex: none; max-width: 96px; text-align: center; font-size: 13px; line-height: 1.25; color: var(--muted-foreground, #666); }
+  .to::after { content: "→"; display: block; font-size: 18px; color: var(--foreground, #191919); }
+
+  /* Questions: the ask and the pick stay visible, the reasons open on a click */
+  .asks { margin: 12px 0 0; padding: 4px 16px; background: var(--secondary, #f3f3f3); border-radius: var(--radius, 8px); }
+  .asks details { padding: 11px 0; }
+  .asks details + details { border-top: 1px solid var(--border, #ddd); }
+  .asks summary { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; list-style: none; cursor: pointer; }
+  .asks summary::-webkit-details-marker { display: none; }
+  .asks summary > * { grid-column: 2; }
+  .asks .n { grid-column: 1; font-weight: 700; color: var(--go); }
+  .asks .q { font-weight: 600; }
+  .asks .pick, .asks .risk, .asks .why { font-size: 14px; }
+  .asks .risk { color: var(--warning-foreground, #b45309); }
+  .asks summary::after { content: "Why?"; grid-column: 2; justify-self: start; font-size: 13px; color: var(--muted-foreground, #666); text-decoration: underline; text-underline-offset: 3px; }
+  .asks details[open] summary::after { content: "Hide"; }
+  .asks .why { padding: 6px 0 0 30px; color: var(--muted-foreground, #666); }
+  .fold > summary { cursor: pointer; margin: 24px 0 14px; font-weight: 600; }
+
+  @media (max-width: 560px) {
+    .pic { grid-template-columns: minmax(0, 1fr); }
+    .map { flex-direction: column; align-items: stretch; }
+    .node, .fan { flex: none; }
+    .to { max-width: none; }
+    .to::after { content: "↓"; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<section class="chat">
+
+  <!-- The goal and the story, for someone who forgot the whole chat. With "all", put the thread's name in this line. -->
+  <p class="small">Started Monday, Mar 3</p>
+  <h1>An orders page the support team can use all day</h1>
+  <p class="soft">You came because the page took eight seconds to open. Once it was fast, you noticed that the team also loses time copying addresses by hand, so that became part of the goal.</p>
+
+  <!-- One block for each step below, in the same order and with the same class. -->
+  <div class="bar"><i></i><i></i><i class="now"></i><i class="next"></i><i class="maybe"></i></div>
+  <div class="count small"><span>2 steps done</span><span>2 to go, and 1 we're not sure about</span></div>
+
+  <h2>Done</h2>
+  <ul class="steps">
+    <li class="done"><span class="box"></span><b>Made the page fast</b>
+      <div class="soft">It asked the database for each order one by one. Now it asks once.</div>
+      <!-- A terminal summary. Bars are drawn to scale from measured numbers, at most 18 characters long and after the number, so that a line fits on a phone. -->
+      <pre class="term"><span class="dim">Time to open the orders page</span>
+before  8.1 s  ██████████████████
+now     <span class="good">0.7 s  ██</span></pre>
+    </li>
+    <li class="done"><span class="box"></span>
+      <!-- A screenshot the work already made, beside its step. Use its absolute path. -->
+      <div class="pic">
+        <div><b>Redesigned the list</b><span class="tag">New</span><div class="soft">Late orders come first, and each one fits on a line.</div></div>
+        <img src="/absolute/path/orders-list.png" alt="The new list, with two late orders at the top">
+      </div>
+    </li>
+  </ul>
+
+  <h2>Where we are</h2>
+  <p>The new page is ready but not online. The address problem has an idea and no code yet.</p>
+
+  <h2>What's left, and where I need you</h2>
+  <ul class="steps">
+    <li class="now"><span class="box"></span><b>Fill in addresses automatically</b>
+      <div class="soft">The part of the goal nobody has started.</div>
+      <!-- A map of what exists and what we want to add. -->
+      <div class="map">
+        <div class="node"><b>Order form</b><small>the team types here</small></div>
+        <span class="to">postal code</span>
+        <div class="node new"><b>Address lookup</b><small>what we'd build</small></div>
+        <span class="to">street and city</span>
+        <div class="node"><b>Saved order</b></div>
+      </div>
+      <div class="asks">
+        <details><summary><span class="n">1</span><span class="q">Which service should look up the addresses?</span><span class="pick">I'd go with: the free one</span></summary>
+          <div class="why">It covers every address from last month's orders. The paid one is faster, but costs about $30 a month and adds an account to look after.</div></details>
+      </div>
+      <!-- Work that needs nothing from him gets a line like this in place of the questions. -->
+      <p class="running">An agent is comparing both services with last month's orders.</p>
+    </li>
+    <li class="next"><span class="box"></span><b>Put it online</b>
+      <div class="soft">The new page replaces the old one for everyone.</div>
+      <div class="asks">
+        <!-- A cost that can't be undone stays visible, outside "Why?". -->
+        <details><summary><span class="n">2</span><span class="q">Can I delete the old page when the new one is up?</span><span class="pick">I'd go with: yes, after a week</span><span class="risk">Its saved filters can't be recovered.</span></summary>
+          <div class="why">Two people still open it, and a week gives them time to move their filters.</div></details>
+      </div>
+    </li>
+    <li class="maybe"><span class="box"></span><b>Do the same for the returns page?</b>
+      <div class="soft">You mentioned it once, and we never decided.</div></li>
+  </ul>
+
+</section>
+</div>
+</body>
+</html>
