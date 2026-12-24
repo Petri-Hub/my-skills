@@ -85,6 +85,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 
 | Skill | What it does |
 |---|---|
+| [grill](skills/grill/SKILL.md) | Interviews me about a plan or idea, with a recommended answer for each question, until we share the same understanding. |
 | [style](skills/style/SKILL.md) | Applies Kent Beck's simple design principles while writing, reviewing or refactoring code. |
 | [simplify](skills/simplify/SKILL.md) | Makes working code easier to read without changing its behavior. |
 | [humanizer](skills/humanizer/SKILL.md) | Revises prose that sounds generated while preserving its facts and intended voice. |
@@ -103,6 +104,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [pr-babysit](skills/pr-babysit/SKILL.md) | Takes an approved pull request to merged: fixes CI, waits for review bots and answers every comment. |
 | [contextualize](skills/contextualize/SKILL.md) | Reads just enough of a project's docs, history and memory before starting, scaled to the size of the task. |
 | [orchestrate](skills/orchestrate/SKILL.md) | Splits a task and sends each part to the cheapest model tier that can do it, through T3 Code's delegation, then checks the results. |
+| [arena](skills/arena/SKILL.md) | Runs the same task through several models, or one model several times, then shows the results side by side with charts of time, tokens and list price. |
 
 ## Memory
 
@@ -144,6 +146,8 @@ MCP servers run code with my permissions. I pin the ones I don't maintain, read 
 - [Fábio Akita's my-skills repository](https://github.com/akitaonrails/my-skills)
 - [Kent Beck coding style skill](https://github.com/nathankim0/clean-architecture-skills/tree/main/plugins/kent-beck-style/skills/kent-beck-style)
 - [Fábio Akita's code simplification skill](https://github.com/akitaonrails/my-skills/tree/master/simplify), adapted from [Addy Osmani's original](https://github.com/addyosmani/agent-skills/tree/main/skills/code-simplification)
+- [Matt Pocock's `grilling` skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md), vendored as grill from `6634aff` with one line for the question tool
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack), [ce-bakeoff](https://github.com/EveryInc/compound-engineering-plugin/tree/main/skills/ce-bakeoff), [best-of-n](https://github.com/huytieu/COG-second-brain/tree/main/skills/best-of-n) and [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator), the sources of arena's blind judging and fairness rules
 - [Humanizer writing skill](https://github.com/blader/humanizer)
 - [Demiurge forge-principles](https://github.com/Petri-Hub/demiurge/blob/main/skills/forge-principles/SKILL.md) and [Ponytail](https://github.com/DietrichGebert/ponytail), the sources of forge-skill's principles and style
 - [Matt Pocock's `pr` skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md), [HumanLayer's `describe-pr`](https://github.com/humanlayer/humanlayer/blob/main/apps/riptide-rpi-claude-plugin/skills/describe-pr/SKILL.md) and [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md), and [Sentry's `pr-writer`](https://github.com/getsentry/skills/blob/main/skills/pr-writer/SKILL.md), the sources of pr-summary's sections and sizing
