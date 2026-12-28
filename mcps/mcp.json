@@ -109,6 +109,15 @@
       }
     },
     {
+      "name": "buffer",
+      "enabled": true,
+      "protocol": "http",
+      "url": "https://mcp.buffer.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:BUFFER_API_KEY}"
+      }
+    },
+    {
       "name": "gmail",
       "enabled": true,
       "protocol": "http",
