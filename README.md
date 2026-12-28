@@ -62,7 +62,7 @@ Every agent used to want its own MCP format and its own credentials, so the same
 | Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
 | Build and ship | vercel, posthog, roblox-assets | OAuth or an API key |
 | Desktop | computer-use-linux, to see and control my screen, and roblox-studio, to edit and playtest games | Nothing |
-| Media | pollinations, for images, text, audio and video | An API key |
+| Media | pollinations, for images, text, audio and video, and memeboat, for meme templates | An API key or nothing |
 | Personal | fam, my university portal | A login, from my own server |
 
 To get started on a machine, put the `mcpproxy` binary from its [releases](https://github.com/smart-mcp-proxy/mcpproxy-go/releases) in `~/.local/bin`, copy `.env.example` to `~/.mcpproxy/env` and fill it in, then:

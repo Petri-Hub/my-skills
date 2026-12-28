@@ -36,6 +36,12 @@
       "url": "https://mcp.canva.com/mcp"
     },
     {
+      "name": "memeboat",
+      "enabled": true,
+      "protocol": "http",
+      "url": "https://memebo.at/mcp"
+    },
+    {
       "name": "excalidraw",
       "enabled": true,
       "protocol": "stdio",
