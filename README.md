@@ -107,6 +107,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [orchestrate](skills/orchestrate/SKILL.md) | Splits a task and sends each part to the cheapest model tier that can do it, through T3 Code's delegation, then checks the results. |
 | [arena](skills/arena/SKILL.md) | Runs the same task through several models, or one model several times, then shows the results side by side with charts of time, tokens and list price. |
 | [ketchup](skills/ketchup/SKILL.md) | Reminds me what a chat was for, what got done and what still needs me, as a visual page, for one chat or for every open T3 thread. |
+| [morning](skills/morning/SKILL.md) | Renders my morning brief as a visual magazine page inside T3, with the social queue, reach, recent work, OSS and GitHub, job search, calendar and AI-engineering signals. |
 
 ## Memory
 
