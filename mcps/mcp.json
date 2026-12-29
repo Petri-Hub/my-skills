@@ -24,6 +24,12 @@
       "url": "https://mcp.posthog.com/mcp"
     },
     {
+      "name": "sentry",
+      "enabled": true,
+      "protocol": "http",
+      "url": "https://mcp.sentry.dev/mcp"
+    },
+    {
       "name": "notion",
       "enabled": true,
       "protocol": "http",
