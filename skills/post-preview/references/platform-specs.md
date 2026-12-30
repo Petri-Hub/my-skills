@@ -49,6 +49,7 @@ These rules back `scripts/render.py` and `assets/template.html`. Update this fil
 ### Limits and `…more` fold rules
 
 - **Hard cap:** 3,000 characters (spaces, emojis, and newlines count).
+- **Link shortening:** on publish, URLs longer than 26 characters become `https://lnkd.in/…` links. The preview shows `https://lnkd.in/xxxxxxxx` because the hash only exists after posting, and measures the fold on that text. The character count stays on the original. The 26-character threshold comes from third-party sources ([Bitly](https://support.bitly.com/hc/en-us/articles/4407004390029-Why-does-LinkedIn-change-my-short-links), [Rebrandly](https://www.rebrandly.com/blog/linkedin-url-shortener)), not from LinkedIn's documentation.
 - **Visual line fold:** LinkedIn clamps by rendered visual lines at the active column width, and every blank line counts as a full 20 px line:
 
 | Attachment state | Desktop fold | Mobile fold |

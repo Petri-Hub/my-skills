@@ -489,7 +489,9 @@ def format_text_preview(data: dict[str, Any], out_path: Path) -> str:
             d_lines = 3 if has_media else 5
             m_lines = 2 if has_media else 3
             lines.append(f"{len(text)}/3000 chars | desktop fold: line {d_lines} | mobile fold: line {m_lines}")
-            raw_lines = text.splitlines()
+            # LinkedIn rewrites URLs longer than 26 characters to lnkd.in on publish.
+            shown = re.sub(r"https?://[^\s<>()]+", lambda u: "https://lnkd.in/xxxxxxxx" if len(u[0]) > 26 else u[0], text)
+            raw_lines = shown.splitlines()
             for idx, ln in enumerate(raw_lines, 1):
                 lines.append(ln)
                 if idx == m_lines and idx < len(raw_lines):

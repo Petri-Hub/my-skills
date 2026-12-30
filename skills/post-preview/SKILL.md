@@ -61,6 +61,7 @@ You're done when the preview is rendered inline (or printed in a plain terminal)
 
 - **Buffer can hold a stale X handle and avatar:** `assets/profiles.json` overrides Buffer with `@PetriHere`, `Fernando Petri`, the LinkedIn headline, and local avatars in `assets/avatars/`. Update `assets/profiles.json` when profile details change.
 - **LinkedIn's fold depends on both viewport and media:** desktop folds at 5 lines for text-only posts and 3 lines when media, a PDF carousel, or a link card is attached; mobile folds at 3 lines text-only and 2 lines with media. See [references/platform-specs.md](references/platform-specs.md) for details.
+- **LinkedIn shortens long links:** URLs over 26 characters show as `https://lnkd.in/xxxxxxxx` in the preview, so don't report the placeholder as a change to the draft.
 - **T3 HTML tools are often deferred:** load `html_preview` and `html_render` via `tool_search` before falling back to plain-terminal output. If `html_preview` hits an Ubuntu AppArmor error, call `html_render` with an estimated height (around 760px per card) and mention the preview issue once.
 - **PDF carousels need `pdftoppm`:** `scripts/render.py` converts local `.pdf` files into PNG slides through `pdftoppm`; if a slide deck is already exported as images, pass `carousel.slides` instead.
 
