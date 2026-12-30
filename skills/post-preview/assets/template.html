@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Preview</title>
+<style>
+  :root {
+    --pp-fg: var(--foreground, #e8e8e8);
+    --pp-muted: var(--muted-foreground, #9a9a9a);
+    --pp-card: var(--card, #18181b);
+    --pp-border: var(--border, #2e2e32);
+    --pp-primary: var(--primary, #4f7cff);
+    --pp-success: var(--success, #3fb27f);
+    --pp-warning: var(--warning, #d89b2b);
+    --pp-danger: var(--destructive, #e5484d);
+    --pp-radius: var(--radius, 10px);
+    --pp-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+    --pp-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--pp-sans); color: var(--pp-fg); font-size: 14px; line-height: 1.45; }
+
+  /* Two-column layout: left icon control sidebar + main stage */
+  .pp-root {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Left Control Sidebar */
+  .pp-sidebar {
+    width: 78px;
+    flex: 0 0 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 6px;
+    background: var(--pp-card);
+    border: 1px solid var(--pp-border);
+    border-radius: var(--pp-radius);
+    position: sticky;
+    top: 8px;
+  }
+  .pp-sb-section {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pp-sb-section[hidden], .pp-sb-divider[hidden] { display: none; }
+  .pp-sb-title {
+    font: 600 9px/1 var(--pp-mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--pp-muted);
+    text-align: center;
+    opacity: 0.75;
+    padding: 2px 0 3px;
+  }
+  .pp-sb-divider {
+    height: 1px;
+    background: var(--pp-border);
+    margin: 2px 4px;
+  }
+  .pp-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--pp-muted);
+    font: 500 10px/1.15 var(--pp-sans);
+    padding: 7px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    text-align: center;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .pp-btn[hidden] { display: none; }
+  .pp-btn svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  .pp-btn span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pp-btn:hover { color: var(--pp-fg); background: color-mix(in srgb, var(--pp-fg) 7%, transparent); }
+  .pp-btn.active {
+    color: var(--pp-fg);
+    background: color-mix(in srgb, var(--pp-fg) 13%, transparent);
+    border-color: var(--pp-border);
+  }
+
+  /* Compact horizontal bar on narrow phones */
+  @media (max-width: 540px) {
+    .pp-root { flex-direction: column; gap: 10px; }
+    .pp-sidebar {
+      width: 100%;
+      flex: 0 0 auto;
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+    .pp-sb-section { flex-direction: row; align-items: center; gap: 3px; }
+    .pp-sb-title { display: none; }
+    .pp-sb-divider { width: 1px; height: 22px; margin: 0 2px; }
+    .pp-btn {
+      flex-direction: row;
+      width: auto;
+      padding: 6px 8px;
+      font-size: 11px;
+      gap: 5px;
+    }
+    .pp-btn svg { width: 14px; height: 14px; flex-basis: 14px; }
+  }
+
+  /* Stage */
+  .pp-stage {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+  }
+  .pp-entry { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pp-entry[hidden] { display: none; }
+  .pp-entry-label {
+    width: 100%;
+    font: 600 11px/1 var(--pp-mono);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--pp-muted);
+    display: none;
+  }
+  .pp-stage.stacked .pp-entry-label { display: block; }
+
+  /* Platform viewport wrappers */
+  .pp-frame { width: 100%; display: flex; justify-content: center; }
+
+  /* Diagnostics strip outside card */
+  .pp-diag {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--pp-card);
+    border: 1px solid var(--pp-border);
+    border-radius: var(--pp-radius);
+    font: 11.5px/1.3 var(--pp-mono);
+    color: var(--pp-muted);
+  }
+  .pp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--pp-border);
+    background: color-mix(in srgb, var(--pp-fg) 4%, transparent);
+    color: var(--pp-fg);
+    font-size: 11px;
+  }
+  .pp-pill svg { width: 12px; height: 12px; flex: 0 0 12px; }
+  .pp-pill.ok { border-color: color-mix(in srgb, var(--pp-success) 45%, transparent); color: var(--pp-success); }
+  .pp-pill.warn { border-color: color-mix(in srgb, var(--pp-warning) 50%, transparent); color: var(--pp-warning); }
+  .pp-pill.err { border-color: color-mix(in srgb, var(--pp-danger) 55%, transparent); color: var(--pp-danger); }
+  .pp-pill.muted { color: var(--pp-muted); }
+
+  /* =====================================================
+     X (TWITTER) AUTHENTIC CHROME
+     ===================================================== */
+  .x-backdrop {
+    width: 100%;
+    padding: 24px 20px;
+    border-radius: 12px;
+    background: #000000;
+    border: 1px solid #2f3336;
+    display: flex;
+    justify-content: center;
+  }
+  .x-backdrop.theme-dim { background: #15202b; border-color: #38444d; }
+  .x-backdrop.theme-light { background: #ffffff; border-color: #eff3f4; }
+  @media (max-width: 460px) {
+    .x-backdrop { padding: 12px 8px; }
+  }
+
+  .x-card {
+    --x-bg: #000000;
+    --x-fg: #e7e9ea;
+    --x-muted: #71767b;
+    --x-border: #2f3336;
+    --x-link: #1d9bf0;
+    --x-card-bg: #16181c;
+    --x-overflow: rgba(244, 33, 46, 0.28);
+    --x-overflow-border: #f4212e;
+    width: 100%;
+    max-width: 598px;
+    background: var(--x-bg);
+    color: var(--x-fg);
+    border: 1px solid var(--x-border);
+    border-radius: 16px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .pp-root.viewport-mobile .x-card { max-width: 375px; }
+  .x-card.theme-dim {
+    --x-bg: #15202b;
+    --x-fg: #f7f9f9;
+    --x-muted: #8b98a5;
+    --x-border: #38444d;
+    --x-card-bg: #1e2732;
+  }
+  .x-card.theme-light {
+    --x-bg: #ffffff;
+    --x-fg: #0f1419;
+    --x-muted: #536471;
+    --x-border: #eff3f4;
+    --x-card-bg: #f7f9f9;
+    --x-overflow: rgba(244, 33, 46, 0.20);
+  }
+  .x-tweet { display: flex; gap: 10px; padding: 12px 16px; }
+  .x-tweet.in-thread { padding-bottom: 4px; }
+  .x-tweet.thread-cont { padding-top: 4px; }
+  .x-avatar-col {
+    width: 40px;
+    flex: 0 0 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .x-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    object-fit: cover;
+    background: var(--x-card-bg);
+    display: block;
+    flex: 0 0 40px;
+  }
+  .x-thread-line {
+    width: 2px;
+    flex: 1 1 auto;
+    min-height: 16px;
+    margin-top: 4px;
+    background: var(--x-border);
+    border-radius: 1px;
+  }
+  .x-main { flex: 1 1 auto; min-width: 0; }
+  .x-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .x-author {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .x-name { font-weight: 700; color: var(--x-fg); overflow: hidden; text-overflow: ellipsis; }
+  .x-verified { width: 16px; height: 16px; flex: 0 0 16px; color: #1d9bf0; }
+  .x-handle, .x-dot, .x-time { color: var(--x-muted); font-weight: 400; }
+  .x-handle { overflow: hidden; text-overflow: ellipsis; }
+  .x-more-dots { color: var(--x-muted); flex: 0 0 auto; display: inline-flex; }
+
+  .x-body {
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--x-fg);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+  .x-entity { color: var(--x-link); }
+  .x-overflow {
+    background: var(--x-overflow);
+    color: inherit;
+    border-bottom: 2px solid var(--x-overflow-border);
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  .x-show-more {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 2px 0 0;
+    margin: 0;
+    color: var(--x-link);
+    font: 400 15px/20px inherit;
+    cursor: pointer;
+    display: block;
+  }
+  .x-show-more:hover { text-decoration: underline; }
+
+  /* X Media Grids */
+  .x-media {
+    margin-top: 12px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--x-border);
+    display: grid;
+    gap: 2px;
+    background: var(--x-border);
+  }
+  .x-media.count-1 { grid-template-columns: 1fr; }
+  .x-media.count-2 { grid-template-columns: 1fr 1fr; }
+  .x-media.count-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .x-media.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .x-media-item { position: relative; overflow: hidden; background: var(--x-card-bg); }
+  .x-media.count-1 .x-media-item img { width: 100%; max-height: 510px; object-fit: cover; display: block; }
+  .pp-root.viewport-mobile .x-media.count-1 .x-media-item img { max-height: 360px; }
+  .x-media.count-2 .x-media-item { aspect-ratio: 7 / 8; }
+  .x-media.count-3 .x-media-item:first-child { grid-row: 1 / span 2; aspect-ratio: 7 / 8; }
+  .x-media.count-3 .x-media-item:not(:first-child) { aspect-ratio: 7 / 4; }
+  .x-media.count-4 .x-media-item { aspect-ratio: 7 / 4; }
+  .x-media:not(.count-1) .x-media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .x-alt-badge {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: rgba(0, 0, 0, 0.77);
+    color: #ffffff;
+    font: 700 11px/1 var(--pp-sans);
+    padding: 3px 6px;
+    border-radius: 4px;
+    letter-spacing: .03em;
+  }
+
+  /* X Link Card */
+  .x-link-card {
+    margin-top: 12px;
+    border: 1px solid var(--x-border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--x-card-bg);
+  }
+  .x-link-img-wrap { position: relative; aspect-ratio: 1.91 / 1; background: var(--x-card-bg); overflow: hidden; }
+  .x-link-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .x-link-overlay {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 500;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .x-link-compact { padding: 12px; }
+  .x-link-domain { font-size: 13px; line-height: 16px; color: var(--x-muted); }
+  .x-link-title { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--x-fg); margin-top: 2px; }
+  .x-link-desc { font-size: 13px; line-height: 17px; color: var(--x-muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .x-link-from { margin-top: 4px; font-size: 13px; color: var(--x-muted); }
+
+  /* X Actions */
+  .x-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    max-width: 440px;
+    color: var(--x-muted);
+  }
+  .x-act { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  .x-act svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* =====================================================
+     LINKEDIN AUTHENTIC CHROME (2026 FEED UI)
+     ===================================================== */
+  .li-backdrop {
+    width: 100%;
+    background: #f4f2ee;
+    padding: 44px 48px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .pp-root.viewport-mobile .li-backdrop { padding: 40px 28px; }
+  @media (max-width: 540px) {
+    .li-backdrop,
+    .pp-root.viewport-mobile .li-backdrop { padding: 24px 14px; }
+  }
+  .li-backdrop.theme-dark { background: #000000; }
+
+  .li-card {
+    --li-bg: #ffffff;
+    --li-fg: rgba(0, 0, 0, 0.9);
+    --li-muted: rgba(0, 0, 0, 0.6);
+    --li-border: rgba(0, 0, 0, 0.09);
+    --li-link: #0a66c2;
+    --li-tint: #f3f2ef;
+    --li-doc-bar: #38434f;
+    width: 100%;
+    max-width: 555px;
+    background: var(--li-bg);
+    color: var(--li-fg);
+    border: 1px solid var(--li-border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .pp-root.viewport-mobile .li-card { max-width: 375px; }
+  .li-backdrop.theme-dark .li-card {
+    --li-bg: #1b1f23;
+    --li-fg: rgba(255, 255, 255, 0.9);
+    --li-muted: rgba(255, 255, 255, 0.6);
+    --li-border: rgba(255, 255, 255, 0.14);
+    --li-link: #70b5f9;
+    --li-tint: #293138;
+    --li-doc-bar: #293138;
+  }
+  .li-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px 0;
+  }
+  .li-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    object-fit: cover;
+    flex: 0 0 48px;
+    background: var(--li-tint);
+  }
+  .pp-root.viewport-mobile .li-avatar { width: 42px; height: 42px; flex-basis: 42px; }
+  .li-meta { flex: 1 1 auto; min-width: 0; }
+  .li-name-row { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; }
+  .li-name { font-weight: 600; color: var(--li-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li-conn { color: var(--li-muted); font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+  .li-verified { width: 15px; height: 15px; color: var(--li-fg); flex: 0 0 15px; }
+  .li-headline {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--li-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .li-time-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--li-muted);
+    margin-top: 1px;
+  }
+  .li-time-row svg { width: 13px; height: 13px; fill: currentColor; }
+  .li-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+  .li-follow {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--li-link);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .li-follow svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+  .li-icon-btn { color: var(--li-muted); display: inline-flex; align-items: center; justify-content: center; }
+  .li-icon-btn svg { width: 18px; height: 18px; }
+
+  .li-body-wrap { padding: 12px 16px 14px; position: relative; }
+  .li-body {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--li-fg);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+  .li-entity { color: var(--li-link); font-weight: 600; }
+  .li-url { color: var(--li-link); }
+  .li-see-more {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+    color: var(--li-muted);
+    font: 400 14px/20px inherit;
+    cursor: pointer;
+  }
+  .li-see-more:hover { color: var(--li-link); text-decoration: underline; }
+  .li-show-less { display: inline-block; margin-top: 6px; font-size: 13px; }
+
+  /* Fold X-ray marker */
+  .pp-fold-cut {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 4px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: rgba(216, 155, 43, 0.22);
+    border: 1px dashed #d89b2b;
+    color: #d89b2b;
+    font: 700 10.5px/18px var(--pp-mono);
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  .pp-below-fold { opacity: 0.42; }
+
+  /* LinkedIn Media Grids */
+  .li-media { display: grid; gap: 2px; background: var(--li-border); }
+  .li-media.count-1 { grid-template-columns: 1fr; }
+  .li-media.count-2 { grid-template-columns: 1fr 1fr; }
+  .li-media.count-3 { grid-template-columns: 1fr 1fr; }
+  .li-media.count-4 { grid-template-columns: 1fr 1fr; }
+  .li-media-item { position: relative; overflow: hidden; background: var(--li-tint); }
+  .li-media.count-1 .li-media-item img { width: 100%; max-height: 620px; object-fit: cover; display: block; }
+  .li-media.count-2 .li-media-item { aspect-ratio: 4 / 5; }
+  .li-media.count-3 .li-media-item:first-child { grid-column: 1 / span 2; aspect-ratio: 16 / 9; }
+  .li-media.count-3 .li-media-item:not(:first-child) { aspect-ratio: 4 / 3; }
+  .li-media.count-4 .li-media-item { aspect-ratio: 4 / 3; }
+  .li-media:not(.count-1) .li-media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .li-more-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 28px/1 var(--pp-sans);
+  }
+
+  /* LinkedIn PDF / Slide Carousel */
+  .li-carousel { border-top: 1px solid var(--li-border); }
+  .li-car-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--li-doc-bar);
+    color: #ffffff;
+    font-size: 13px;
+  }
+  .li-car-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .li-car-count { font: 500 12px/1 var(--pp-mono); opacity: 0.85; flex: 0 0 auto; }
+  .li-car-stage {
+    position: relative;
+    background: var(--li-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .li-car-stage img { width: 100%; max-height: 540px; object-fit: contain; display: block; }
+  .li-car-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 0;
+    background: rgba(0, 0, 0, 0.68);
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .li-car-nav:hover { background: rgba(0, 0, 0, 0.85); }
+  .li-car-nav:disabled { opacity: 0.25; cursor: default; }
+  .li-car-nav.prev { left: 10px; }
+  .li-car-nav.next { right: 10px; }
+  .li-car-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--li-doc-bar);
+    color: #ffffff;
+    font: 500 12px/1 var(--pp-mono);
+  }
+  .li-car-progress { flex: 1 1 auto; height: 4px; background: rgba(255, 255, 255, 0.25); border-radius: 999px; overflow: hidden; }
+  .li-car-fill { height: 100%; background: #ffffff; border-radius: 999px; transition: width .15s ease; }
+
+  /* LinkedIn Link Preview Card */
+  .li-link-card { border-top: 1px solid var(--li-border); border-bottom: 1px solid var(--li-border); background: var(--li-tint); }
+  .li-link-card img { width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; display: block; }
+  .li-link-meta { padding: 10px 14px; }
+  .li-link-title { font-size: 14px; line-height: 19px; font-weight: 600; color: var(--li-fg); }
+  .li-link-domain { font-size: 12px; line-height: 16px; color: var(--li-muted); margin-top: 2px; }
+
+  /* LinkedIn 2026 Compact Outline Action Bar */
+  .li-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+  .li-actions-left {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .li-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--li-fg);
+    opacity: 0.8;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .li-act svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* =====================================================
+     GENERIC FALLBACK CARD (future Buffer channels)
+     ===================================================== */
+  .gen-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--pp-card);
+    color: var(--pp-fg);
+    border: 1px solid var(--pp-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .pp-root.viewport-mobile .gen-card { max-width: 375px; }
+  .gen-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .gen-author { display: flex; align-items: center; gap: 10px; }
+  .gen-avatar { width: 40px; height: 40px; border-radius: 9999px; object-fit: cover; background: var(--pp-border); }
+  .gen-name { font-weight: 600; font-size: 14px; }
+  .gen-handle { font-size: 12px; color: var(--pp-muted); }
+  .gen-tag {
+    font: 600 11px/1 var(--pp-mono);
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px dashed var(--pp-border);
+    color: var(--pp-muted);
+  }
+  .gen-body { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
+  .gen-note { margin-top: 10px; font-size: 12px; color: var(--pp-muted); }
+
+  /* Hidden measurer for exact line-count fold calculation */
+  .pp-measure {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+    left: -9999px;
+    top: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body>
+<div class="pp-root" id="pp-root">
+  <aside class="pp-sidebar" id="pp-sidebar" aria-label="Preview controls">
+    <div class="pp-sb-section" id="pp-tabs-section">
+      <div class="pp-sb-title">Posts</div>
+      <div class="pp-sb-section" id="pp-tabs"></div>
+    </div>
+    <div class="pp-sb-divider" id="pp-tabs-div"></div>
+    <div class="pp-sb-section">
+      <div class="pp-sb-title">View</div>
+      <button type="button" class="pp-btn active" data-viewport="desktop" title="Desktop feed width">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span>Desktop</span>
+      </button>
+      <button type="button" class="pp-btn" data-viewport="mobile" title="Mobile feed width (375px)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        <span>Mobile</span>
+      </button>
+    </div>
+    <div class="pp-sb-divider"></div>
+    <div class="pp-sb-section">
+      <div class="pp-sb-title">Theme</div>
+      <button type="button" class="pp-btn active" data-theme="light" title="Light theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span>Light</span>
+      </button>
+      <button type="button" class="pp-btn" data-theme="dim" id="pp-dim-btn" title="X Dim theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/><path d="M19 3v4M21 5h-4"/></svg>
+        <span>Dim</span>
+      </button>
+      <button type="button" class="pp-btn" data-theme="dark" title="Dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <span>Dark</span>
+      </button>
+    </div>
+    <div class="pp-sb-divider"></div>
+    <div class="pp-sb-section">
+      <div class="pp-sb-title">Tools</div>
+      <button type="button" class="pp-btn" id="pp-xray-btn" title="Highlight exact fold cutoff">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
+        <span>Fold</span>
+      </button>
+      <button type="button" class="pp-btn" id="pp-premium-btn" hidden title="Simulate X Premium Show more fold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z"/></svg>
+        <span>Premium</span>
+      </button>
+      <button type="button" class="pp-btn" id="pp-stack-btn" hidden title="Stack all previews vertically">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>Stack</span>
+      </button>
+    </div>
+  </aside>
+  <div class="pp-stage" id="pp-stage"></div>
+</div>
+
+<script>
+const DATA = /*__POST_PREVIEW_DATA__*/{};
+
+const SVG = {
+  platX: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  platLi: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+  platGen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',
+  pillOk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
+  pillWarn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  pillErr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+  pillFold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+  pillLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+  pillInfo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  xVerified: '<svg class="x-verified" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>',
+  dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  globe: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 107 7 7 7 0 00-7-7zM3 8a5 5 0 011-3l.55.55A1.5 1.5 0 015 6.62v1.07a.75.75 0 00.22.53l.56.56a.75.75 0 00.53.22H7v.69a.75.75 0 00.22.53l.56.56a.75.75 0 01.22.53V13a5 5 0 01-5-5zm6.24 4.83l2-2.46a.75.75 0 00.09-.8l-.58-1.16A.76.76 0 0010 8H7v-.19a.51.51 0 01.28-.45l.38-.19a.74.74 0 01.68 0L9 7.5l.38-.7a1 1 0 00.12-.48v-.85a.78.78 0 01.21-.53l1.07-1.09a5 5 0 01-1.54 9z"/></svg>',
+  liVerified: '<svg class="li-verified" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5L2.5 3.8v3.7c0 3.3 2.3 6.2 5.5 7 3.2-.8 5.5-3.7 5.5-7V3.8L8 1.5z"/><path d="M5.6 8.2l1.6 1.6 3.3-3.4" stroke-linecap="round"/></svg>',
+  liPlus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+  liClose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  xReply: '<svg viewBox="0 0 24 24"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"/></svg>',
+  xRepost: '<svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>',
+  xLike: '<svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>',
+  xViews: '<svg viewBox="0 0 24 24"><path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"/></svg>',
+  xBookmark: '<svg viewBox="0 0 24 24"><path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"/></svg>',
+  xShare: '<svg viewBox="0 0 24 24"><path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z"/></svg>',
+  liLike: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4a1 1 0 01-1-1v-8a1 1 0 011-1h3zm0 0l3.7-6.3a1.5 1.5 0 012.7.8V9h5.1a2 2 0 011.96 2.4l-1.3 6.5A2 2 0 0117.2 20H7"/></svg>',
+  liComment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-2.9-.38-4.1-1.05L3 20.5l1.55-4.9A8.46 8.46 0 014 11.5 8.5 8.5 0 1121 11.5z"/></svg>',
+  liRepost: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17V7m0 0L4.5 9.5M7 7l2.5 2.5M17 7v10m0 0l-2.5-2.5M17 17l2.5-2.5M7 17a2 2 0 002 2h3M17 7a2 2 0 00-2-2h-3"/></svg>',
+  liSend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5L21 3z"/></svg>'
+};
+
+const state = {
+  activeIdx: 0,
+  viewport: window.innerWidth <= 500 ? 'mobile' : 'desktop',
+  theme: 'light',
+  xray: false,
+  simulatePremium: false,
+  stacked: false,
+  expanded: new Set(),
+  carouselIdx: {}
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function shortenXUrl(url) {
+  let d = url.replace(/^https?:\/\//i, '');
+  if (d.length > 30) d = d.slice(0, 29) + '…';
+  return d;
+}
+
+const TOKEN_RE = /(https?:\/\/[^\s<>()]+|(?<![\w/])(?:[\w-]+\.)+(?:com|org|net|io|dev|ai|app|co|me|br|gov|edu|gg|tv|so|sh|xyz|tech|ly|be)(?:\/[^\s<>()]*)?|@[A-Za-z0-9_]{1,30}|#[\p{L}\p{N}_]+|\$[A-Za-z]{1,6}\b)/gu;
+
+function formatEntities(text, platform) {
+  if (!text) return '';
+  let out = '';
+  let last = 0;
+  for (const m of text.matchAll(TOKEN_RE)) {
+    const idx = m.index;
+    const raw = m[0];
+    if (idx > last) out += esc(text.slice(last, idx));
+    const isUrl = /^https?:\/\//i.test(raw) || (!raw.startsWith('@') && !raw.startsWith('#') && !raw.startsWith('$'));
+    if (platform === 'twitter') {
+      const shown = isUrl ? shortenXUrl(raw) : raw;
+      out += `<span class="x-entity">${esc(shown)}</span>`;
+    } else if (platform === 'linkedin') {
+      if (raw.startsWith('$')) out += esc(raw);
+      else if (isUrl) out += `<span class="li-url">${esc(raw)}</span>`;
+      else out += `<span class="li-entity">${esc(raw)}</span>`;
+    } else {
+      out += esc(raw);
+    }
+    last = idx + raw.length;
+  }
+  if (last < text.length) out += esc(text.slice(last));
+  return out;
+}
+
+function formatXWithOverflow(text, overflowIdx) {
+  if (overflowIdx == null || overflowIdx >= text.length) return formatEntities(text, 'twitter');
+  return formatEntities(text.slice(0, overflowIdx), 'twitter') + `<mark class="x-overflow">${esc(text.slice(overflowIdx))}</mark>`;
+}
+
+function findVisualFoldIndex(text, opts) {
+  const { widthPx, fontSize, lineHeight, maxLines, reserveChars, maxChars } = opts;
+  if (!text) return { folded: false, index: text.length, visibleLines: 0 };
+
+  const probe = document.createElement('div');
+  probe.className = 'pp-measure';
+  probe.style.width = widthPx + 'px';
+  probe.style.fontFamily = opts.fontFamily;
+  probe.style.fontSize = fontSize + 'px';
+  probe.style.lineHeight = lineHeight + 'px';
+  document.body.appendChild(probe);
+
+  const maxH = maxLines * lineHeight + 2;
+  function fits(str, suffix) {
+    probe.textContent = str + (suffix || '');
+    return probe.scrollHeight <= maxH;
+  }
+
+  const hardMax = maxChars ? Math.min(text.length, maxChars) : text.length;
+  if (text.length <= hardMax && fits(text, '')) {
+    const totalLines = Math.max(1, Math.round(probe.scrollHeight / lineHeight));
+    probe.remove();
+    return { folded: false, index: text.length, visibleLines: totalLines };
+  }
+
+  const suffix = reserveChars ? '...\u00a0more' : '';
+  let lo = 0;
+  let hi = hardMax;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (fits(text.slice(0, mid), suffix)) lo = mid;
+    else hi = mid - 1;
+  }
+
+  let cut = lo;
+  if (cut > 20 && cut < text.length && /\S/.test(text[cut]) && /\S/.test(text[cut - 1])) {
+    const boundary = Math.max(text.lastIndexOf(' ', cut), text.lastIndexOf('\n', cut));
+    if (boundary > cut - 24 && boundary > 0) cut = boundary;
+  }
+  let displayCut = cut;
+  while (displayCut > 0 && (text[displayCut - 1] === ' ' || text[displayCut - 1] === '\n')) displayCut--;
+
+  probe.textContent = text.slice(0, displayCut) + suffix;
+  const visLines = Math.max(1, Math.min(maxLines, Math.round(probe.scrollHeight / lineHeight)));
+  probe.remove();
+  return { folded: true, index: displayCut, rawIndex: cut, visibleLines: visLines };
+}
+
+function renderMediaX(images) {
+  if (!images || !images.length) return '';
+  const shown = images.slice(0, 4);
+  const items = shown.map(img => `
+    <div class="x-media-item">
+      <img src="${esc(img.src)}" alt="${esc(img.alt || '')}">
+      ${img.alt ? '<span class="x-alt-badge">ALT</span>' : ''}
+    </div>`).join('');
+  return `<div class="x-media count-${shown.length}">${items}</div>`;
+}
+
+function renderLinkCardX(link) {
+  if (!link) return '';
+  if (link.image) {
+    return `
+      <div class="x-link-card">
+        <div class="x-link-img-wrap">
+          <img src="${esc(link.image)}" alt="">
+          ${link.title ? `<div class="x-link-overlay">${esc(link.title)}</div>` : ''}
+        </div>
+      </div>
+      <div class="x-link-from">From ${esc(link.domain || '')}</div>`;
+  }
+  return `
+    <div class="x-link-card">
+      <div class="x-link-compact">
+        <div class="x-link-domain">${esc(link.domain || '')}</div>
+        ${link.title && link.title !== link.domain ? `<div class="x-link-title">${esc(link.title)}</div>` : ''}
+        ${link.description ? `<div class="x-link-desc">${esc(link.description)}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderMediaLinkedIn(images) {
+  if (!images || !images.length) return '';
+  const total = images.length;
+  const shown = images.slice(0, 4);
+  const items = shown.map((img, i) => {
+    const extra = i === 3 && total > 4 ? `<div class="li-more-overlay">+${total - 4}</div>` : '';
+    return `<div class="li-media-item"><img src="${esc(img.src)}" alt="${esc(img.alt || '')}">${extra}</div>`;
+  }).join('');
+  return `<div class="li-media count-${shown.length}">${items}</div>`;
+}
+
+function renderCarouselLinkedIn(carousel, postIdx) {
+  if (!carousel || !carousel.slides || !carousel.slides.length) return '';
+  const cur = state.carouselIdx[postIdx] || 0;
+  const total = carousel.slides.length;
+  const slide = carousel.slides[Math.min(cur, total - 1)];
+  const pct = ((cur + 1) / total) * 100;
+  return `
+    <div class="li-carousel" data-carousel-post="${postIdx}">
+      <div class="li-car-bar">
+        <span class="li-car-title">${esc(carousel.title || 'Document')}</span>
+        <span class="li-car-count">${total} ${total === 1 ? 'page' : 'pages'}</span>
+      </div>
+      <div class="li-car-stage">
+        <img src="${esc(slide.src)}" alt="Slide ${cur + 1} of ${total}">
+        <button type="button" class="li-car-nav prev" data-car-step="-1" data-post="${postIdx}" ${cur === 0 ? 'disabled' : ''} aria-label="Previous slide">‹</button>
+        <button type="button" class="li-car-nav next" data-car-step="1" data-post="${postIdx}" ${cur >= total - 1 ? 'disabled' : ''} aria-label="Next slide">›</button>
+      </div>
+      <div class="li-car-foot">
+        <span>${cur + 1} / ${total}</span>
+        <div class="li-car-progress"><div class="li-car-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+}
+
+function renderLinkCardLinkedIn(link) {
+  if (!link) return '';
+  return `
+    <div class="li-link-card">
+      ${link.image ? `<img src="${esc(link.image)}" alt="">` : ''}
+      <div class="li-link-meta">
+        <div class="li-link-title">${esc(link.title || link.domain || link.url || '')}</div>
+        <div class="li-link-domain">${esc(link.domain || '')}</div>
+      </div>
+    </div>`;
+}
+
+function renderXPost(post, postIdx) {
+  const prof = post.profile || {};
+  const items = post.items && post.items.length ? post.items : [post];
+  const isThread = items.length > 1;
+  const isPremium = (prof.tier === 'premium') || state.simulatePremium;
+  const themeCls = state.theme === 'light' ? 'theme-light' : (state.theme === 'dim' ? 'theme-dim' : 'theme-dark');
+  const stageW = (document.getElementById('pp-stage')?.clientWidth || 640);
+  const pad = window.innerWidth <= 460 ? 16 : 40;
+  const cardW = Math.min(state.viewport === 'mobile' ? 375 : 598, Math.max(260, stageW - pad));
+  const textWidth = Math.max(200, cardW - 84);
+  const diagPills = [];
+
+  const tweetsHtml = items.map((item, idx) => {
+    const key = `x-${postIdx}-${idx}`;
+    const text = item.text || '';
+    const metrics = item.metrics || {};
+    const weighted = metrics.weighted ?? text.length;
+    const limit = isPremium ? 25000 : 280;
+    const overFree = !isPremium && weighted > 280;
+    const isExpanded = state.expanded.has(key);
+
+    let bodyHtml = '';
+    if (isPremium && (weighted > 280 || text.split('\n').length > 6)) {
+      const fold = findVisualFoldIndex(text, {
+        widthPx: textWidth,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        fontSize: 15,
+        lineHeight: 20,
+        maxLines: 6,
+        maxChars: metrics.premiumFoldIndex || 280,
+        reserveChars: 0
+      });
+      if (fold.folded) {
+        if (state.xray) {
+          bodyHtml = `${formatEntities(text.slice(0, fold.index), 'twitter')}<span class="pp-fold-cut">✂ X Premium fold</span><span class="pp-below-fold">${formatEntities(text.slice(fold.index), 'twitter')}</span>`;
+        } else if (isExpanded) {
+          bodyHtml = `${formatEntities(text, 'twitter')}<button type="button" class="x-show-more" data-toggle="${key}">Show less</button>`;
+        } else {
+          bodyHtml = `${formatEntities(text.slice(0, fold.index), 'twitter')}…<button type="button" class="x-show-more" data-toggle="${key}">Show more</button>`;
+        }
+        if (idx === 0) diagPills.push({ cls: 'warn', icon: 'pillFold', text: `X Premium folds at ${fold.index} chars` });
+      } else {
+        bodyHtml = formatEntities(text, 'twitter');
+      }
+    } else if (overFree) {
+      bodyHtml = formatXWithOverflow(text, metrics.overflowIndex);
+    } else {
+      bodyHtml = formatEntities(text, 'twitter');
+    }
+
+    const prefix = isThread ? `${idx + 1}/${items.length} · ` : '';
+    if (overFree) {
+      diagPills.push({ cls: 'err', icon: 'pillErr', text: `${prefix}${weighted}/280 (+${weighted - 280} over X Free)` });
+    } else if (!isPremium && weighted > 260) {
+      diagPills.push({ cls: 'warn', icon: 'pillWarn', text: `${prefix}${weighted}/280 (${280 - weighted} left)` });
+    } else {
+      diagPills.push({ cls: 'ok', icon: 'pillOk', text: `${prefix}${weighted}/${limit}` });
+    }
+
+    if (metrics.urlCount) {
+      diagPills.push({ cls: 'muted', icon: 'pillLink', text: `${metrics.urlCount} URL (${metrics.urlCount * 23} via t.co)` });
+    }
+
+    const hasMedia = item.images && item.images.length > 0;
+    const mediaHtml = hasMedia ? renderMediaX(item.images) : renderLinkCardX(item.linkCard);
+    if (hasMedia && item.linkCardSuppressed) {
+      diagPills.push({ cls: 'muted', icon: 'pillInfo', text: 'Link card suppressed by media' });
+    }
+    (item.warnings || []).forEach(w => diagPills.push({ cls: 'warn', icon: 'pillWarn', text: w }));
+
+    const hasNext = idx < items.length - 1;
+    const tweetCls = ['x-tweet', hasNext ? 'in-thread' : '', idx > 0 ? 'thread-cont' : ''].filter(Boolean).join(' ');
+
+    return `
+      <div class="${tweetCls}">
+        <div class="x-avatar-col">
+          <img class="x-avatar" src="${esc(prof.avatar || '')}" alt="">
+          ${hasNext ? '<div class="x-thread-line"></div>' : ''}
+        </div>
+        <div class="x-main">
+          <div class="x-head">
+            <div class="x-author">
+              <span class="x-name">${esc(prof.displayName || 'User')}</span>
+              ${prof.verified ? SVG.xVerified : ''}
+              <span class="x-handle">${esc(prof.handle || '@user')}</span>
+              <span class="x-dot">·</span>
+              <span class="x-time">${esc(post.timestamp || 'Just now')}</span>
+            </div>
+            <span class="x-more-dots">${SVG.dots}</span>
+          </div>
+          <div class="x-body">${bodyHtml}</div>
+          ${mediaHtml}
+          <div class="x-actions">
+            <span class="x-act">${SVG.xReply}</span>
+            <span class="x-act">${SVG.xRepost}</span>
+            <span class="x-act">${SVG.xLike}</span>
+            <span class="x-act">${SVG.xViews}</span>
+            <span class="x-act">${SVG.xBookmark}</span>
+            <span class="x-act">${SVG.xShare}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  if (!isPremium && !diagPills.some(p => p.cls === 'err')) {
+    diagPills.push({ cls: 'muted', icon: 'pillInfo', text: 'X Free · no fold under 280' });
+  }
+
+  return {
+    cardHtml: `<div class="x-backdrop ${themeCls}"><div class="x-card ${themeCls}">${tweetsHtml}</div></div>`,
+    diagPills
+  };
+}
+
+function renderLinkedInPost(post, postIdx) {
+  const prof = post.profile || {};
+  const text = post.text || '';
+  const hasImages = post.images && post.images.length > 0;
+  const hasCarousel = post.carousel && post.carousel.slides && post.carousel.slides.length > 0;
+  const hasMedia = hasImages || hasCarousel;
+  const hasLinkCard = !hasMedia && !!post.linkCard;
+  const hasVisualAttachment = hasMedia || hasLinkCard;
+
+  const isMobile = state.viewport === 'mobile';
+  const stageW = (document.getElementById('pp-stage')?.clientWidth || 640);
+  const backdropPad = window.innerWidth <= 540 ? 28 : (isMobile ? 56 : 96);
+  const cardW = Math.min(isMobile ? 375 : 555, Math.max(260, stageW - backdropPad));
+  const textWidth = Math.max(200, cardW - 34);
+  const maxLines = isMobile ? (hasVisualAttachment ? 2 : 3) : (hasVisualAttachment ? 3 : 5);
+
+  const fold = findVisualFoldIndex(text, {
+    widthPx: textWidth,
+    fontFamily: '-apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    fontSize: 14,
+    lineHeight: 20,
+    maxLines,
+    reserveChars: 9
+  });
+
+  const key = `li-${postIdx}`;
+  const isExpanded = state.expanded.has(key);
+  let bodyHtml = '';
+
+  if (fold.folded) {
+    if (state.xray) {
+      const label = `✂ ${isMobile ? 'Mobile' : 'Desktop'} fold · line ${maxLines}`;
+      bodyHtml = `${formatEntities(text.slice(0, fold.index), 'linkedin')}<span class="pp-fold-cut">${label}</span><span class="pp-below-fold">${formatEntities(text.slice(fold.index), 'linkedin')}</span>`;
+    } else if (isExpanded) {
+      bodyHtml = `${formatEntities(text, 'linkedin')}<div><button type="button" class="li-see-more li-show-less" data-toggle="${key}">Show less</button></div>`;
+    } else {
+      bodyHtml = `${formatEntities(text.slice(0, fold.index), 'linkedin')}<button type="button" class="li-see-more" data-toggle="${key}">... more</button>`;
+    }
+  } else {
+    bodyHtml = formatEntities(text, 'linkedin');
+  }
+
+  let mediaHtml = '';
+  if (hasCarousel) mediaHtml = renderCarouselLinkedIn(post.carousel, postIdx);
+  else if (hasImages) mediaHtml = renderMediaLinkedIn(post.images);
+  else if (hasLinkCard) mediaHtml = renderLinkCardLinkedIn(post.linkCard);
+
+  const themeCls = state.theme === 'light' ? 'theme-light' : 'theme-dark';
+  const charCount = text.length;
+  const diagPills = [];
+
+  if (charCount > 3000) {
+    diagPills.push({ cls: 'err', icon: 'pillErr', text: `${charCount.toLocaleString()}/3,000 (+${charCount - 3000} over)` });
+  } else {
+    diagPills.push({ cls: 'ok', icon: 'pillOk', text: `${charCount.toLocaleString()}/3,000 chars` });
+  }
+
+  if (fold.folded) {
+    diagPills.push({ cls: 'warn', icon: 'pillFold', text: `Folds at line ${maxLines} (${fold.index} chars on ${isMobile ? 'mobile' : 'desktop'})` });
+  } else {
+    diagPills.push({ cls: 'ok', icon: 'pillOk', text: `Fits above ${isMobile ? 'mobile' : 'desktop'} fold` });
+  }
+
+  if (hasCarousel) diagPills.push({ cls: 'muted', icon: 'pillInfo', text: `Carousel · ${post.carousel.slides.length} slides` });
+  if (hasMedia && post.linkCardSuppressed) diagPills.push({ cls: 'muted', icon: 'pillLink', text: 'Link card suppressed by media' });
+  (post.warnings || []).forEach(w => diagPills.push({ cls: 'warn', icon: 'pillWarn', text: w }));
+
+  const showFollow = prof.showFollow ?? (prof.connection && prof.connection !== '1st');
+  const cardHtml = `
+    <div class="li-backdrop ${themeCls}">
+      <div class="li-card">
+        <div class="li-head">
+          <img class="li-avatar" src="${esc(prof.avatar || '')}" alt="">
+          <div class="li-meta">
+            <div class="li-name-row">
+              <span class="li-name">${esc(prof.displayName || 'Fernando Petri')}</span>
+              ${prof.verified ? SVG.liVerified : ''}
+              <span class="li-conn">• ${esc(prof.connection || '2nd')}</span>
+            </div>
+            ${prof.headline ? `<div class="li-headline">${esc(prof.headline)}</div>` : ''}
+            <div class="li-time-row">
+              <span>${esc(post.timestamp || 'Just now')}</span>
+              <span>•</span>
+              ${SVG.globe}
+            </div>
+          </div>
+          <div class="li-head-actions">
+            ${showFollow ? `<span class="li-follow">${SVG.liPlus}<span>Follow</span></span>` : ''}
+            <span class="li-icon-btn">${SVG.dots}</span>
+            <span class="li-icon-btn">${SVG.liClose}</span>
+          </div>
+        </div>
+        <div class="li-body-wrap">
+          <div class="li-body">${bodyHtml}</div>
+        </div>
+        ${mediaHtml}
+        <div class="li-actions">
+          <div class="li-actions-left">
+            <span class="li-act" aria-label="Like">${SVG.liLike}</span>
+            <span class="li-act" aria-label="Comment">${SVG.liComment}</span>
+            <span class="li-act" aria-label="Repost">${SVG.liRepost}</span>
+            <span class="li-act" aria-label="Send">${SVG.liSend}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  return { cardHtml, diagPills };
+}
+
+function renderGenericPost(post) {
+  const prof = post.profile || {};
+  const text = post.text || '';
+  const limit = post.charLimit || 500;
+  const diagPills = [];
+  if (text.length > limit) {
+    diagPills.push({ cls: 'err', icon: 'pillErr', text: `${text.length}/${limit} (+${text.length - limit} over)` });
+  } else {
+    diagPills.push({ cls: 'ok', icon: 'pillOk', text: `${text.length}/${limit} chars` });
+  }
+  diagPills.push({ cls: 'muted', icon: 'pillInfo', text: `Generic card (${post.platform})` });
+  (post.warnings || []).forEach(w => diagPills.push({ cls: 'warn', icon: 'pillWarn', text: w }));
+
+  const mediaHtml = (post.images && post.images.length) ? renderMediaLinkedIn(post.images) : '';
+  const cardHtml = `
+    <div class="gen-card">
+      <div class="gen-head">
+        <div class="gen-author">
+          ${prof.avatar ? `<img class="gen-avatar" src="${esc(prof.avatar)}" alt="">` : ''}
+          <div>
+            <div class="gen-name">${esc(prof.displayName || 'Author')}</div>
+            <div class="gen-handle">${esc(prof.handle || '')}</div>
+          </div>
+        </div>
+        <span class="gen-tag">${esc(post.platform)}</span>
+      </div>
+      <div class="gen-body">${esc(text)}</div>
+      ${mediaHtml}
+      <div class="gen-note">Generic preview — no dedicated ${esc(post.platform)} feed renderer yet.</div>
+    </div>`;
+  return { cardHtml, diagPills };
+}
+
+function tabIcon(platform) {
+  if (platform === 'twitter') return SVG.platX;
+  if (platform === 'linkedin') return SVG.platLi;
+  return SVG.platGen;
+}
+
+function shortTabLabel(post, idx) {
+  const raw = post.label || post.platform;
+  if (raw.length <= 10) return raw;
+  if (post.platform === 'twitter') {
+    const items = post.items || [post];
+    return items.length > 1 ? `Thread (${items.length})` : (raw.replace(/^X\s*·\s*/i, '').slice(0, 9) || `X #${idx + 1}`);
+  }
+  if (post.platform === 'linkedin') {
+    return raw.replace(/^LinkedIn\s*·\s*/i, '').slice(0, 9) || `LI #${idx + 1}`;
+  }
+  return raw.slice(0, 9);
+}
+
+function render() {
+  const posts = DATA.posts || [];
+  const root = document.getElementById('pp-root');
+  const tabsEl = document.getElementById('pp-tabs');
+  const tabsSection = document.getElementById('pp-tabs-section');
+  const tabsDiv = document.getElementById('pp-tabs-div');
+  const stageEl = document.getElementById('pp-stage');
+  const dimBtn = document.getElementById('pp-dim-btn');
+  const premBtn = document.getElementById('pp-premium-btn');
+  const stackBtn = document.getElementById('pp-stack-btn');
+
+  root.classList.toggle('viewport-mobile', state.viewport === 'mobile');
+  stageEl.classList.toggle('stacked', state.stacked);
+
+  const hasMulti = posts.length > 1;
+  tabsSection.hidden = !hasMulti;
+  tabsDiv.hidden = !hasMulti;
+  stackBtn.hidden = !hasMulti;
+  stackBtn.classList.toggle('active', state.stacked);
+
+  const visiblePosts = state.stacked ? posts : (posts[state.activeIdx] ? [posts[state.activeIdx]] : []);
+  const showingX = visiblePosts.some(p => p.platform === 'twitter');
+  const showingOver280X = visiblePosts.some(p => p.platform === 'twitter' && (p.items || [p]).some(i => (i.metrics?.weighted ?? (i.text || '').length) > 280));
+  dimBtn.hidden = !showingX;
+  premBtn.hidden = !showingOver280X;
+  premBtn.classList.toggle('active', state.simulatePremium);
+
+  tabsEl.innerHTML = posts.map((p, i) => {
+    const active = !state.stacked && i === state.activeIdx;
+    return `<button type="button" class="pp-btn ${active ? 'active' : ''}" data-tab="${i}" title="${esc(p.label || p.platform)}">${tabIcon(p.platform)}<span>${esc(shortTabLabel(p, i))}</span></button>`;
+  }).join('');
+
+  document.querySelectorAll('[data-viewport]').forEach(b => b.classList.toggle('active', b.dataset.viewport === state.viewport));
+  document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+  document.getElementById('pp-xray-btn').classList.toggle('active', state.xray);
+
+  stageEl.innerHTML = posts.map((post, idx) => {
+    const hidden = !state.stacked && idx !== state.activeIdx;
+    let res;
+    if (post.platform === 'twitter') res = renderXPost(post, idx);
+    else if (post.platform === 'linkedin') res = renderLinkedInPost(post, idx);
+    else res = renderGenericPost(post);
+
+    const pills = res.diagPills.map(p => `<span class="pp-pill ${p.cls}">${SVG[p.icon] || ''}${esc(p.text)}</span>`).join('');
+    return `
+      <div class="pp-entry" ${hidden ? 'hidden' : ''}>
+        <div class="pp-entry-label">${esc(post.label || post.platform)}</div>
+        <div class="pp-frame">${res.cardHtml}</div>
+        <div class="pp-diag">${pills}</div>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('pp-root').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.tab != null) {
+    state.activeIdx = Number(btn.dataset.tab);
+    state.stacked = false;
+    render();
+  } else if (btn.dataset.viewport) {
+    state.viewport = btn.dataset.viewport;
+    render();
+  } else if (btn.dataset.theme) {
+    state.theme = btn.dataset.theme;
+    render();
+  } else if (btn.id === 'pp-xray-btn') {
+    state.xray = !state.xray;
+    render();
+  } else if (btn.id === 'pp-premium-btn') {
+    state.simulatePremium = !state.simulatePremium;
+    render();
+  } else if (btn.id === 'pp-stack-btn') {
+    state.stacked = !state.stacked;
+    render();
+  } else if (btn.dataset.toggle) {
+    const k = btn.dataset.toggle;
+    if (state.expanded.has(k)) state.expanded.delete(k);
+    else state.expanded.add(k);
+    render();
+  } else if (btn.dataset.carStep) {
+    const postIdx = Number(btn.dataset.post);
+    const step = Number(btn.dataset.carStep);
+    const slides = (DATA.posts[postIdx]?.carousel?.slides || []).length;
+    state.carouselIdx[postIdx] = Math.max(0, Math.min(slides - 1, (state.carouselIdx[postIdx] || 0) + step));
+    render();
+  }
+});
+
+if ((DATA.posts || []).length && DATA.posts[0].platform === 'twitter') {
+  state.theme = 'dark';
+}
+if (DATA.defaultStacked) state.stacked = true;
+render();
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(render, 80);
+});
+</script>
+</body>
+</html>

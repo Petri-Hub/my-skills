@@ -1,0 +1,17 @@
+{
+  "twitter": {
+    "displayName": "Fernando Petri",
+    "handle": "@PetriHere",
+    "avatar": "assets/avatars/x.png",
+    "verified": false,
+    "tier": "free"
+  },
+  "linkedin": {
+    "displayName": "Fernando Petri",
+    "handle": "fernando-petri",
+    "headline": "Desenvolvedor de Software | Full Stack e Backend | Java, Quarkus, TypeScript, Next.js, Kubernetes, AWS",
+    "avatar": "assets/avatars/linkedin.png",
+    "verified": false,
+    "connection": "2nd"
+  }
+}

@@ -59,7 +59,7 @@ Every agent used to want its own MCP format and its own credentials, so the same
 | Family | Servers | How they sign in |
 |---|---|---|
 | Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
-| Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
+| Docs and design | notion, canva, mobbin, context7, excalidraw | OAuth, an API key or nothing |
 | Build and ship | vercel, posthog, sentry, roblox-assets | OAuth or an API key |
 | Desktop | computer-use-linux, to see and control my screen, and roblox-studio, to edit and playtest games | Nothing |
 | Media | pollinations, for images, text, audio and video, and memeboat, for meme templates | An API key or nothing |
@@ -108,6 +108,7 @@ Each directory under `skills/` has a `SKILL.md` entry point and any files that s
 | [arena](skills/arena/SKILL.md) | Runs the same task through several models, or one model several times, then shows the results side by side with charts of time, tokens and list price. |
 | [ketchup](skills/ketchup/SKILL.md) | Reminds me what a chat was for, what got done and what still needs me, as a visual page, for one chat or for every open T3 thread. |
 | [morning](skills/morning/SKILL.md) | Renders my morning brief as a visual magazine page inside T3, with the social queue, reach, recent work, OSS and GitHub, job search, calendar and AI-engineering signals. |
+| [post-preview](skills/post-preview/SKILL.md) | Renders high-fidelity X, LinkedIn and fallback social feed previews inline in T3, with desktop and mobile fold points, media grids, PDF carousels and character limits. |
 
 ## Memory
 
