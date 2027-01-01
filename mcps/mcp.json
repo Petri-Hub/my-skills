@@ -30,6 +30,12 @@
       "url": "https://mcp.sentry.dev/mcp"
     },
     {
+      "name": "cloudflare",
+      "enabled": true,
+      "protocol": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    {
       "name": "notion",
       "enabled": true,
       "protocol": "http",
