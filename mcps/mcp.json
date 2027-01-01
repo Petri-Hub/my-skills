@@ -74,6 +74,16 @@
       "command": "roblox-studio"
     },
     {
+      "name": "ringdock",
+      "enabled": true,
+      "protocol": "stdio",
+      "command": "/opt/Ringdock/ringdock",
+      "args": ["/opt/Ringdock/resources/app.asar/out/mcp/main.js"],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1"
+      }
+    },
+    {
       "name": "roblox-assets",
       "enabled": true,
       "protocol": "stdio",
