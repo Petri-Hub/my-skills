@@ -59,8 +59,8 @@ Every agent used to want its own MCP format and its own credentials, so the same
 | Family | Servers | How they sign in |
 |---|---|---|
 | Google Workspace | gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides, google-tasks, google-people | OAuth |
-| Docs and design | notion, canva, mobbin, context7, excalidraw | OAuth, an API key or nothing |
-| Build and ship | vercel, posthog, sentry, roblox-assets | OAuth or an API key |
+| Docs and design | notion, canva, context7, excalidraw | OAuth, an API key or nothing |
+| Build and ship | vercel, posthog, sentry, cloudflare, roblox-assets | OAuth or an API key |
 | Desktop | computer-use-linux, to see and control my screen, roblox-studio, to edit and playtest games, and ringdock, so an agent can call me | Nothing |
 | Media | pollinations, for images, text, audio and video, and memeboat, for meme templates | An API key or nothing |
 | Publishing | buffer, to schedule and publish posts on LinkedIn, X and other channels | An API key |
