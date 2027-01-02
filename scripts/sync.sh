@@ -2,12 +2,11 @@
 set -eu
 
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-opencode_config=${XDG_CONFIG_HOME:-"$HOME/.config"}/opencode
-antigravity_config="$HOME/.gemini/config"
-kiro_config="$HOME/.kiro"
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 copilot_config=${COPILOT_HOME:-"$HOME/.copilot"}
+vibe_config=${VIBE_HOME:-"$HOME/.vibe"}
 local_bin="$HOME/.local/bin"
-mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/steering" "$kiro_config/skills" "$copilot_config/skills" "$local_bin"
+mkdir -p "$local_bin"
 
 # Remove the links this repository created, so a skill that moved or was deleted
 # heals on the next run instead of leaving a dead link behind.
@@ -28,29 +27,34 @@ link_path() {
   ln -s "$1" "$2"
 }
 
-for dir in "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/skills" "$copilot_config/skills"; do
-  for link in "$dir"/*; do
+# Give one agent the instructions, at the file it reads them from, and every skill.
+link_agent() {
+  instructions_file=$1
+  skills_dir=$2
+  mkdir -p "$(dirname "$instructions_file")" "$skills_dir"
+
+  unlink_repo_link "$instructions_file"
+  link_path "$repo/instructions/AGENTS.md" "$instructions_file"
+
+  for link in "$skills_dir"/*; do
     unlink_repo_link "$link"
   done
-done
 
-for file in "$HOME/.codex/AGENTS.md" "$HOME/.claude/CLAUDE.md" "$opencode_config/AGENTS.md" "$antigravity_config/AGENTS.md"; do
-  unlink_repo_link "$file"
-  link_path "$repo/instructions/AGENTS.md" "$file"
-done
-
-for skill_dir in "$repo"/skills/*/; do
-  [ -f "${skill_dir}SKILL.md" ] || continue
-  skill=$(basename "$skill_dir")
-
-  for skills_dir in "$HOME/.codex/skills" "$HOME/.claude/skills" "$opencode_config/skills" "$antigravity_config/skills" "$kiro_config/skills" "$copilot_config/skills"; do
-    link_path "$skill_dir" "$skills_dir/$skill"
+  for skill_dir in "$repo"/skills/*/; do
+    [ -f "${skill_dir}SKILL.md" ] || continue
+    link_path "$skill_dir" "$skills_dir/$(basename "$skill_dir")"
   done
-done
+}
 
-# Link AGENTS.md to Kiro steering directory
-unlink_repo_link "$kiro_config/steering/AGENTS.md"
-link_path "$repo/instructions/AGENTS.md" "$kiro_config/steering/AGENTS.md"
+link_agent "$HOME/.gemini/config/AGENTS.md" "$HOME/.gemini/config/skills"
+link_agent "$HOME/.claude/CLAUDE.md" "$HOME/.claude/skills"
+link_agent "$HOME/.codex/AGENTS.md" "$HOME/.codex/skills"
+link_agent "$config_home/devin/AGENTS.md" "$config_home/devin/skills"
+link_agent "$copilot_config/copilot-instructions.md" "$copilot_config/skills"
+link_agent "$config_home/kilo/AGENTS.md" "$HOME/.kilo/skills"
+link_agent "$HOME/.kiro/steering/AGENTS.md" "$HOME/.kiro/skills"
+link_agent "$vibe_config/AGENTS.md" "$vibe_config/skills"
+link_agent "$config_home/opencode/AGENTS.md" "$config_home/opencode/skills"
 
 # Put the sandbox wrapper on the PATH the gateway starts servers with
 unlink_repo_link "$local_bin/sandbox"

@@ -38,8 +38,11 @@ Run `make sync` once per machine, and again after adding a skill or setting up a
 | Antigravity CLI | `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills/` |
 | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
 | Codex | `~/.codex/AGENTS.md` | `~/.codex/skills/` |
-| GitHub Copilot CLI | `AGENTS.md` in the working repository | `$COPILOT_HOME/skills/` (default `~/.copilot/skills/`) |
+| Devin CLI | `~/.config/devin/AGENTS.md` | `~/.config/devin/skills/` |
+| GitHub Copilot CLI | `$COPILOT_HOME/copilot-instructions.md` (default `~/.copilot/`) | `$COPILOT_HOME/skills/` |
+| Kilo Code | `~/.config/kilo/AGENTS.md` | `~/.kilo/skills/` |
 | Kiro CLI | `~/.kiro/steering/AGENTS.md` | `~/.kiro/skills/` |
+| Mistral Vibe | `$VIBE_HOME/AGENTS.md` (default `~/.vibe/`) | `$VIBE_HOME/skills/` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` |
 
 The same command puts the gateway and sandbox scripts on the PATH. [MCP servers](#mcp-servers) covers starting the gateway.
