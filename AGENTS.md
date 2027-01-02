@@ -12,6 +12,9 @@ Petri is currently using these harnesses, some of them more than the others:
 - Kiro CLI
 - OpenCode
 - GitHub Copilot
+- Kilo Code
+- Mistral Vibe
+- Devin CLI
 
 ## 🔌 MCPs
 
@@ -44,6 +47,9 @@ Local MCP servers run code on this computer with Petri's permissions, so a compr
 - [Kiro CLI docs](https://kiro.dev/docs/cli/)
 - [OpenCode docs](https://opencode.ai/docs)
 - [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli)
+- [Kilo Code docs](https://kilo.ai/docs)
+- [Mistral Vibe repository](https://github.com/mistralai/mistral-vibe)
+- [Devin CLI docs](https://docs.devin.ai/cli)
 - [MCPProxy docs](https://docs.mcpproxy.app)
 - [MCPProxy repository](https://github.com/smart-mcp-proxy/mcpproxy-go)
 - [Bubblewrap repository](https://github.com/containers/bubblewrap)
